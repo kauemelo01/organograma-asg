@@ -177,6 +177,10 @@ function compact(){
     mc.x=px-W-g;
     const dx=px-W/6-ob.x; after.forEach(d=>shift(d,dx,0)); placido.x=px;
     root.x=(first.x+last.x)/2;
+    // Dom João, Dom Marcelo e Dom Plácido equidistantes, cada um centralizado sobre o ponto em que as suas linhas se separam; a linha de baixo não se move
+    root.x=Math.max(root.x,root.kids[root.kids.indexOf(sb)-1].x+W+GX+W+56-48); // sem sobrepor Dom Lucas quando há ramos fechados
+    [sb,mc,placido].forEach((d,i)=>d.x=root.x+48+(i-1)*(W+56)); // cada um no meio das suas linhas; 48 = posição de Dom Marcelo
+    last.x=Math.max(last.x,placido.x+W+GX);
   }else{
     const dy=Math.min(H+GY,Math.max(0,placido.y-sb.y-2*(H+GY)));
     after.forEach(d=>shift(d,0,-dy));
@@ -198,7 +202,7 @@ function drawV(){
     const b=card(d);b.style.left=d.x+"px";b.style.top=d.y+"px";stage.append(b);d.el=b;
     if(d.open)d.kids.forEach(k=>{
       if(stacked(d))line(`M${d.x+IND/2} ${d.y+H}V${k.y+H/2}H${k.x}`);
-      else line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${joined2(k)?d.x+W/2:k.x+(joined(k)?W/3:W/2)}V${k.y}`);
+      else line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${joined2(k)?Math.min(d.x+W/2,k.x+W*2/3):k.x+(joined(k)?W/3:W/2)}V${k.y}`);
       draw(k);
     });
   })(root);
