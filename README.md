@@ -25,7 +25,7 @@ To publish it with GitHub Pages, enable Pages in the repository settings. The ch
 | Click a card | Select it and open or close its branch |
 | `☾ Modo escuro` / `☀ Modo claro` | Switch theme |
 | `↓ Modo vertical` / `→ Modo horizontal` | Switch layout |
-| `Expandir prelados` / `Retrair prelados` | Show or hide the upper levels |
+| `Expandir prelados` / `Recolher prelados` | Show or hide the upper levels |
 | `↓ Descer um nível` / `↑ Subir um nível` | Open or close one level |
 | `Expandir tudo` / `Recolher tudo` | Open or collapse everything |
 | `−` / `+` / `Ajustar` | Zoom out, zoom in, fit to screen |
