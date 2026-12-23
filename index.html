@@ -91,7 +91,7 @@ const root=n("Dom Abade Geraldo González y Lima",0,[
 
 // subtítulo da paróquia nas unidades ligadas a Dom Francisco (pessoas não)
 (function(d){d.kids.forEach(k=>k.sub="Paróquia São Bento do Morumbi")})(root.kids.find(d=>d.dotted));
-for(const k of root.kids.find(d=>d.dotted).kids) if(k.name==="Comunidade Nossa Senhora da Imaculada Conceição") k.sub="Jardim Colombo";
+for(const k of root.kids.find(d=>d.dotted).kids) if(k.name==="Comunidade N. S. Imaculada Conceição") k.sub="Jardim Colombo";
 
 const all=[];
 (function walk(d,parent){d.parent=parent;d.open=true;all.push(d);d.kids.forEach(k=>walk(k,d))})(root,null);
