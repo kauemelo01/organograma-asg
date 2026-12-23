@@ -6,9 +6,9 @@
 <title>Organograma da Abadia São Geraldo</title>
 <meta name="claude:search" content="Organograma da Abadia São Geraldo, com diagrama hierárquico horizontal ou vertical. Permite abrir e fechar ramos, ampliar e ver a linha hierárquica de cada item, com isenção diocesana em linha pontilhada.">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#23201c;--mute:#6d665c;--line:#b9b0a1;--c0:#6e1f2b;--c1:#8a6116;--c2:#2f5d62;--c3:#59636e;--cg:#2e7d32;--c4:#5b3f8c}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#d9808c;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#d9808c;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;color-scheme:dark}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#23201c;--mute:#6d665c;--line:#b9b0a1;--c0:#6e1f2b;--c1:#8a6116;--c2:#2f5d62;--c3:#59636e;--cg:#2e7d32;--c4:#5b3f8c;--cp:#d4a600}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#d9808c;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;--cp:#ffd43b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#d9808c;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;--cp:#ffd43b;color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -43,7 +43,7 @@ path.cesta{stroke:var(--cg);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:r
 .node.sup{--k:var(--c4);font-size:12.5px;line-height:1.2}
 .node.sup small{font-size:10px}
 .node.sup.dash{--k:var(--c0);border:2px dashed var(--k)}
-.node.sup.papa{--k:#fff;box-shadow:0 1px 7px rgba(0,0,0,.2)}
+.node.sup.papa{--k:var(--cp);box-shadow:0 1px 7px rgba(0,0,0,.2)}
 .node.duplo{padding:0 6px;gap:5px}
 .v .node.duplo>span:first-child{white-space:nowrap}
 .v .node .tog{position:absolute;right:6px;bottom:5px}
