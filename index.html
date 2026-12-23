@@ -67,7 +67,7 @@ const n=(name,type,kids=[],extra={})=>({name,type,kids,...extra});
 const p=name=>n(name,3);
 const root=n("Dom Abade Geraldo González y Lima",0,[
  n("Dom Prior Elias Bastida Murillo",1,[n("Cela São José",2,[
-  n("Dom Basílio Magno Cabañas",1,[],{sub:"Mestre dos noviços\nMosteiro São Geraldo"})],{sub:"Itapecerica da Serra"})],{sub:"Abadia São Geraldo"}),
+  n("Dom Basílio Magno Cabañas",1,[],{sub:"Mestre dos noviços"})],{sub:"Itapecerica da Serra"})],{sub:"Abadia São Geraldo"}),
  n("Dom Lucas Reinaldo Coelho",1,[
   n("Fraternidade dos Oblatos Seculares Beneditinos",2,[p("Ir. André D. Fernandes de Brito")]),
   n("Espaço Musical Eszterháza",2,[],{link:"Colégio Santo Américo"})],{sub:"Abadia São Geraldo"}),
@@ -101,7 +101,7 @@ all.filter(d=>["Fraternidade dos Oblatos Seculares Beneditinos","Colégio Santo 
 all.filter(d=>d.link).forEach(d=>d.sub=d.link);
 
 // funções das pessoas
-const funcoes={"Danilo Fernandes de Brito":"Coordenador","Cláudia Zaclis":"Diretora pedagógica","Pedro André Pivato Chade":"Secretário-geral","Livia Guimarães Dequech":"Secretário-geral","Maílson Valnês Hykavei":"Coordenador","Marina Bernardes":"Secretário","Kauê Cerqueira A. de Melo":"Secretário","Graça Alves P. Santos":"Coordenador","Andreia Colares":"Coordenador","Alexandre Rocha":"Professor titular"};
+const funcoes={"Ir. André D. Fernandes de Brito":"Coordenador","Cláudia Zaclis":"Diretora pedagógica","Pedro André Pivato Chade":"Secretário-geral","Livia Guimarães Dequech":"Secretário-geral","Maílson Valnês Hykavei":"Coordenador","Marina Bernardes":"Secretário","Kauê Cerqueira A. de Melo":"Secretário","Graça Alves P. Santos":"Coordenador","Andreia Colares":"Coordenador","Alexandre Rocha":"Professor titular"};
 all.forEach(d=>{if(funcoes[d.name])d.sub=funcoes[d.name]});
 
 const $=s=>document.querySelector(s); let W,H,GX; const GY=12,RG=80,IND=18;
