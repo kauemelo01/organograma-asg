@@ -70,7 +70,7 @@ const root=n("Dom Abade Geraldo González y Lima",0,[
   n("Dom Basílio Magno Cabañas",1,[],{sub:"Noviciado Mosteiro São Geraldo"})],{sub:"Itapecerica da Serra"})],{sub:"Abadia São Geraldo"}),
  n("Dom Lucas Reinaldo Coelho",1,[
   n("Fraternidade dos Oblatos Seculares Beneditinos",2,[p("Danilo Fernandes de Brito")]),
-  n("Escola “Espaço Musical Eszterháza”",2,[],{link:"Colégio Santo Américo"})],{sub:"Abadia São Geraldo"}),
+  n("Escola de Música “Espaço Musical Eszterháza”",2,[],{link:"Colégio Santo Américo"})],{sub:"Abadia São Geraldo"}),
  n("Dom Subprior João Evangelista Borges da Silva",1,[
   n("Colégio Santo Américo",2,[p("Cláudia Zaclis")]),
   n("Movimento Pax",2,[p("Pedro André Pivato Chade"),p("Livia Guimarães Dequech")])],{sub:"Abadia São Geraldo"}),
@@ -101,7 +101,7 @@ all.filter(d=>["Fraternidade dos Oblatos Seculares Beneditinos","Colégio Santo 
 all.filter(d=>d.link).forEach(d=>d.sub=d.link);
 
 // funções das pessoas
-const funcoes={"Danilo Fernandes de Brito":"Coordenador","Cláudia Zaclis":"Diretora pedagógica","Pedro André Pivato Chade":"Secretário-geral","Livia Guimarães Dequech":"Secretário-geral","Maílson Valnês Hykavei":"Coordenador","Marina Bernardes":"Secretaria","Kauê Cerqueira A. de Melo":"Secretaria","Graça Alves P. Santos":"Coordenador","Andreia Colares":"Coordenador","Alexandre Rocha":"Professor"};
+const funcoes={"Danilo Fernandes de Brito":"Coordenador","Cláudia Zaclis":"Diretora pedagógica","Pedro André Pivato Chade":"Secretário-geral","Livia Guimarães Dequech":"Secretário-geral","Maílson Valnês Hykavei":"Coordenador","Marina Bernardes":"Secretário","Kauê Cerqueira A. de Melo":"Secretário","Graça Alves P. Santos":"Coordenador","Andreia Colares":"Coordenador","Alexandre Rocha":"Professor titular"};
 all.forEach(d=>{if(funcoes[d.name])d.sub=funcoes[d.name]});
 
 const $=s=>document.querySelector(s); let W,H,GX; const GY=12,RG=80,IND=18;
@@ -162,8 +162,7 @@ function layoutV(d,depth,left){
   }else d.x=left;
   return {right,bottom};
 }
-// Ajustes finos após o layout: posiciona Dom Subprior, Dom Marcelo e Dom Plácido
-// em relação ao Colégio, ao Movimento Pax e às Obras Sociais
+// Ajustes finos após o layout em relação ao Colégio, ao Movimento Pax e às Obras Sociais
 function compact(){
   const find=n=>all.find(d=>d.name.startsWith(n));
   const sb=find("Dom Subprior"), mc=find("Dom Marcelo"), col=find("Colégio Santo Américo"), pax=find("Movimento Pax"), ob=placido.kids[0];
@@ -173,7 +172,6 @@ function compact(){
   const shift=(d,dx,dy)=>{d.x+=dx;d.y+=dy;if(d.open)d.kids.forEach(k=>shift(k,dx,dy))};
   const after=root.kids.slice(root.kids.indexOf(placido)), first=root.kids[0], last=root.kids[root.kids.length-1];
   if(vertical){
-    // Pax e Obras no vão padrão; Dom Subprior fica em prumo com o Colégio e Dom Marcelo a um vão do Dom Plácido
     const g=GX+IND, D=W+(pax.open?IND:0)+GX;
     const px=sb.open?pax.x+D+W/6:sb.x+2*(W+g);
     mc.x=px-W-g;
@@ -211,7 +209,7 @@ function drawV(){
     const p=all.find(x=>x.name===d.join2);
     if(visible(d)&&visible(p))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${p.x+W/3}V${p.y}`);
   });
-  // Dom Valdir: na altura do Dom Abade, acima do Dom Francisco
+  // Bispo e Dom Abade
   if(visible(par)){
     const x=par.x+W/2, vx=Math.max(par.x+40,root.x+W+GX);
     const e=ext(par);e.style.left=vx+"px";e.style.top=root.y+"px";stage.append(e);
@@ -236,7 +234,7 @@ function drawV(){
       [root.x,vx].forEach(x=>line(`M${px+W/2} ${top+H}V${top+H+RG/2}H${x+W/2}V${y}`));
     }
   }
-  // Colégio Santo Américo – Escola “Espaço Musical Eszterháza”
+  // Colégio Santo Américo – “Espaço Musical Eszterháza”
   all.filter(d=>d.link).forEach(d=>{
     const o=all.find(x=>x.name===d.link);
     if(visible(d)&&visible(o))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+14}H${o.x+W/2}V${o.y+H}`,"escola");
@@ -285,7 +283,7 @@ function drawH(){
       line(`M${x1} ${y1}H${m}V${y2}H${x2}`);draw(k);
     });
   })(root);
-  // Dom Valdir: mesma coluna do Dom Abade, ligado à Paróquia por linha pontilhada
+  // Bispo ligado à Paróquia por linha pontilhada
   let shown=true;for(let x=par.parent;x;x=x.parent)shown=shown&&x.open;
   const low=root.y+H+28, ay=par.y+H/2, vy=shown?Math.max(ay-H/2,low):low;
   const e=ext(par);e.style.left=root.x+"px";e.style.top=vy+"px";stage.append(e);
@@ -327,7 +325,7 @@ function drawH(){
   // Cestas básicas: linhas verdes entre as três unidades
   const [pax,ps,obras]=CESTAS.map(x=>all.find(d=>d.name===x));
   const label=(x,y,cls)=>{const l=document.createElement("div");l.className="lbl verde "+cls;l.textContent="Cestas básicas";l.style.left=x+"px";l.style.top=y+"px";stage.append(l)};
-  // como no vertical: saem do mesmo ponto do Movimento Pax e seguem por canais separados
+  // saem do mesmo ponto do Movimento Pax e seguem por canais separados
   if(visible(pax)){
     const ends=[obras,ps].filter(visible), x=pax.x+W+14;
     if(ends.length){
@@ -378,7 +376,7 @@ const deepest=()=>Math.max(...all.filter(isVisible).map(depthOf));
 function render(anchor){
   $("#down").disabled=!closed().length;
   $("#up").disabled=deepest()===0;
-  $("#prel").textContent=up?"Retrair prelados":"Expandir prelados";
+  $("#prel").textContent=up?"Recolher prelados":"Expandir prelados";
   const before=anchor&&anchor.el?anchor.el.getBoundingClientRect():null;
   drawChart();
   if(before){const a=anchor.el.getBoundingClientRect();chart.scrollLeft+=a.left-before.left;chart.scrollTop+=a.top-before.top}
