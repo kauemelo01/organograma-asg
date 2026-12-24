@@ -24,28 +24,27 @@ main{flex:1;overflow:auto;position:relative;cursor:grab}
 svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 path{fill:none;stroke:var(--line);stroke-width:1.5}
 path.dot{stroke:var(--c0);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round}
-.node{position:absolute;width:230px;height:52px;display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:8px;font-size:13px}
+.node{position:absolute;width:var(--w);height:var(--h);display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:8px;font-size:17px;line-height:1.2}
 .node span:first-child{flex:1}
-.node small{display:block;white-space:pre-line;line-height:1.15;color:var(--mute);font-size:11px}
+.node small{display:block;white-space:pre-line;line-height:1.15;color:var(--mute);font-size:13px}
 .t0{--k:var(--c4)}.t1{--k:var(--c1)}.t2{--k:var(--c2)}.t3{--k:var(--c3)}
 .ext{border:2px dashed var(--c0)}
-.tog{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:1px 7px;white-space:nowrap}
+.tog{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 7px;white-space:nowrap}
 .sel{box-shadow:0 0 0 2px var(--k)}
-.lbl{position:absolute;font-size:11px;color:var(--c0);white-space:nowrap}
+.lbl{position:absolute;font-size:12.5px;color:var(--c0);white-space:nowrap}
 path.escola{stroke:var(--c2);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round}
 path.cesta{stroke:var(--cg);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round}
 .lbl.verde{color:var(--cg);background:var(--bg);padding:0 3px;line-height:13px}
-.v .node{width:180px;height:88px;border-left-width:1px;border-left-color:var(--line);border-top:5px solid var(--k)}
+.v .node{border-left-width:1px;border-left-color:var(--line);border-top:5px solid var(--k)}
 .v .ext{border:2px dashed var(--c0)}
 .lbl.verde.pe{padding:3px 0}
 .lbl.pe{writing-mode:vertical-rl;transform:rotate(180deg)}
 .node.gen,.v .node.gen{border:1.5px dashed var(--mute);color:var(--mute);font-style:italic;background:transparent}
-.node.sup{--k:var(--c4);font-size:12.5px;line-height:1.2}
-.node.sup small{font-size:10px}
+.node.sup{--k:var(--c4);font-size:15px}
+.node.sup small{font-size:12px}
 .node.sup.dash{--k:var(--c0);border:2px dashed var(--k)}
 .node.sup.papa{--k:var(--cp);box-shadow:0 1px 7px rgba(0,0,0,.2)}
-.node.duplo{padding:0 6px;gap:5px}
-.v .node.duplo>span:first-child{white-space:nowrap}
+.v .node.cargos{padding-bottom:18px}
 .v .node .tog{position:absolute;right:6px;bottom:5px}
 path.apoio{stroke-dasharray:3 5;stroke-linecap:round}
 </style>
@@ -63,66 +62,127 @@ path.apoio{stroke-dasharray:3 5;stroke-linecap:round}
 <div id="path">Clique em um item para ver a linha hierárquica e abrir ou fechar o ramo.</div>
 <main id="chart"><div id="stage"></div></main>
 <script>
-const n=(name,type,kids=[],extra={})=>({name,type,kids,...extra});
-const p=name=>n(name,3);
-const root=n("Dom Abade Geraldo González y Lima",0,[
- n("Dom Prior Elias Bastida Murillo",1,[n("Cela São José",2,[
-  n("Dom Basílio Magno Cabañas",1,[],{sub:"Mestre dos noviços"})],{sub:"Itapecerica da Serra"})],{sub:"Abadia São Geraldo"}),
- n("Dom Lucas Reinaldo Coelho",1,[
-  n("Fraternidade dos Oblatos Seculares Beneditinos",2,[p("Ir. André D. Fernandes de Brito")]),
-  n("Espaço Musical Eszterháza",2,[],{link:"Colégio Santo Américo"})],{sub:"Abadia São Geraldo"}),
- n("Dom Subprior João Evangelista Borges",1,[
-  n("Colégio Santo Américo",2,[p("Cláudia Sartori Zaclis")]),
-  n("Movimento Pax",2,[p("Pedro André Pivato Chade"),p("Livia Guimarães Dequech")])],{sub:"Abadia São Geraldo"}),
- n("Dom Marcelo A. Molinero",1,[],{sub:"Abadia São Geraldo",join:"Movimento Pax",join2:"Obras Sociais Mosteiro São Geraldo"}),
- n("Dom Plácido F. Guarnieri",1,[n("Obras Sociais Mosteiro São Geraldo",2,[
-  n("CEI Dom José Gaspar",2,[],{sub:"Vila Morse"}),
-  n("CEI Santa Escolástica",2,[],{sub:"Paraisópolis"}),
-  n("CEI Santo Estêvão Rei",2,[],{sub:"Paraisópolis"})])],{sub:"Abadia São Geraldo e\nParóquia São Bento do Morumbi"}),
- n("Dom Francisco F. Ganhor",1,[
-    n("Pastoral Social",2,[p("Maílson Valnês Hykavei"),p("Marina Bernardes"),p("Kauê Cerqueira A. de Melo")]),
-    n("Pastoral da Saúde",2,[p("Graça Alves P. Santos")]),
-    n("Juventude de São Bento",2,[p("Andreia Colares")]),
-    n("Escola da Fé",2,[p("Alexandre Rocha")]),
-    n("Comunidade N. S. Imaculada Conceição",2),
-    n("Outras pastorais",2,[],{generic:true})],
-   {sub:"Paróquia São Bento do Morumbi",dotted:{name:"Bispo Dom Valdir José de Castro",sub:"Diocese do Campo Limpo"}})
-],{sub:"Abadia São Geraldo"});
+// ============================================================================
+// DADOS — edite aqui. Cada nome e cada subtítulo é escrito uma única vez.
+//
+//   monge("Nome","Subtítulo")      unidade("Nome","Subtítulo")      pessoa("Nome","Função")
+//
+// Opções (terceiro item, entre chaves):
+//   kids:[...]       itens abaixo deste
+//   id:"apelido"     necessário só quando o código ou outro item se refere a este
+//   curto:"Nome"     nome abreviado, usado só nos cargos dos subtítulos
+//   link / join / join2:"apelido"   ligações extras com outro item
+//   cargos:[["Reitor do","apelido"]]   um colchete por linha, alternando texto e apelido; o nome é preenchido sozinho
+// ============================================================================
 
-// subtítulo da paróquia nas unidades ligadas a Dom Francisco (pessoas não)
-(function(d){d.kids.forEach(k=>k.sub="Paróquia São Bento do Morumbi")})(root.kids.find(d=>d.dotted));
-for(const k of root.kids.find(d=>d.dotted).kids) if(k.name==="Comunidade N. S. Imaculada Conceição") k.sub="Jardim Colombo";
+// subtítulos usados em vários itens
+const ABADIA="Abadia São Geraldo";
+const PAROQUIA="Paróquia São Bento do Morumbi";
+const PARAISOPOLIS="Paraisópolis";
+const COORDENADOR="Coordenador";
+const SECRETARIO="Secretário";
+const SECRETARIO_GERAL="Secretário-geral";
+
+const item=type=>(name,sub="",extra={})=>({name,sub,type,kids:[],...extra});
+const abade=item(0), monge=item(1), unidade=item(2), pessoa=item(3);
+
+const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{kids:[
+
+  monge("Dom Prior Elias Bastida Murillo",ABADIA,{kids:[
+    unidade("Cela São José","Mosteiro de Itapecerica da Serra",{kids:[
+      monge("Dom Basílio Magno Cabañas","Mestre dos noviços\nIrmão hospedeiro")
+    ]})
+  ]}),
+
+  monge("Dom Lucas Reinaldo Coelho","",{cargos:[["Diretor do","musical","e da","fraternidade"]],kids:[
+    unidade("Fraternidade dos Oblatos Seculares Beneditinos",ABADIA,{id:"fraternidade",kids:[
+      pessoa("Ir. André D. Fernandes de Brito",COORDENADOR)
+    ]}),
+    // sem subtítulo próprio: mostra o nome do item indicado em "link"
+    unidade("Espaço Musical Eszterháza","",{id:"musical",link:"colegio"})
+  ]}),
+
+  monge("Dom Subprior João Evangelista Borges da Silva","",{id:"subprior",cargos:[["Reitor do","colegio"],["Capelão do","pax"]],kids:[
+    unidade("Colégio Santo Américo",ABADIA,{id:"colegio",kids:[
+      pessoa("Cláudia Sartori Zaclis","Diretora pedagógica")
+    ]}),
+    unidade("Movimento Pax",ABADIA,{id:"pax",kids:[
+      pessoa("Pedro André Pivato Chade",SECRETARIO_GERAL),
+      pessoa("Livia Guimarães Dequech",SECRETARIO_GERAL)
+    ]})
+  ]}),
+
+  monge("Dom Marcelo A. Molinero","",{id:"marcelo",cargos:[["Codiretor das","obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
+
+  monge("Dom Plácido F. Guarnieri","",{id:"placido",cargos:[["Codiretor das","obras"],["Vigário da",PAROQUIA]],kids:[
+    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{id:"obras",curto:"Obras Sociais MSG",kids:[
+      unidade("CEI Dom José Gaspar","Vila Morse"),
+      unidade("CEI Santa Escolástica",PARAISOPOLIS),
+      unidade("CEI Santo Estêvão Rei",PARAISOPOLIS)
+    ]})
+  ]}),
+
+  monge("Dom Francisco F. Ganhor","",{
+    cargos:[["Pároco da",PAROQUIA]],
+    // linha pontilhada de isenção diocesana
+    dotted:{name:"Bispo Dom Valdir José de Castro",sub:"Diocese do Campo Limpo"},
+    kids:[
+      unidade("Pastoral Social",PAROQUIA,{id:"pastoral",kids:[
+        pessoa("Maílson Valnês Hykavei",COORDENADOR),
+        pessoa("Marina Bernardes",SECRETARIO),
+        pessoa("Kauê Cerqueira A. de Melo",SECRETARIO)
+      ]}),
+      unidade("Pastoral da Saúde",PAROQUIA,{kids:[
+        pessoa("Graça Alves P. Santos",COORDENADOR)
+      ]}),
+      unidade("Juventude de São Bento",PAROQUIA,{kids:[
+        pessoa("Andreia Colares",COORDENADOR)
+      ]}),
+      unidade("Escola da Fé",PAROQUIA,{kids:[
+        pessoa("Alexandre Rocha","Professor titular")
+      ]}),
+      unidade("Comunidade N. S. Imaculada Conceição","Jardim Colombo"),
+      unidade("Outras pastorais",PAROQUIA,{generic:true})
+    ]
+  })
+]});
+
+// prelados acima do Abade (botão "Expandir prelados")
+const SUP={
+  papa:{name:"Papa Leão XIV",sub:"Santa Sé, Vaticano",white:true},
+  cirill:{name:"Dom Arquiabade Cirill Tamás Hortobágyi",sub:"Arquiabadia de Pannonhalma, Hungria"},
+  odilo:{name:"Cardeal Dom Sérgio da Rocha",sub:"Arquidiocese de São Paulo, Brasil",nota:"Posse em 13/02/2027",ate:new Date(2027,1,13),dash:true}
+};
+
+// ligados entre si pela linha verde "Cestas básicas" (apelidos, nesta ordem)
+const CESTAS=["pax","pastoral","obras"];
+// ============================== fim dos dados ================================
 
 const all=[];
 (function walk(d,parent){d.parent=parent;d.open=true;all.push(d);d.kids.forEach(k=>walk(k,d))})(root,null);
-
-// subtítulos de unidades do penúltimo nível
-all.filter(d=>["Fraternidade dos Oblatos Seculares Beneditinos","Colégio Santo Américo","Movimento Pax","Obras Sociais Mosteiro São Geraldo"].includes(d.name)).forEach(d=>d.sub="Abadia São Geraldo");
-all.filter(d=>d.link).forEach(d=>d.sub=d.link);
-
-// funções das pessoas
-const funcoes={"Ir. André D. Fernandes de Brito":"Coordenador","Cláudia Zaclis":"Diretora pedagógica","Pedro André Pivato Chade":"Secretário-geral","Livia Guimarães Dequech":"Secretário-geral","Maílson Valnês Hykavei":"Coordenador","Marina Bernardes":"Secretário","Kauê Cerqueira A. de Melo":"Secretário","Graça Alves P. Santos":"Coordenador","Andreia Colares":"Coordenador","Alexandre Rocha":"Professor titular"};
-all.forEach(d=>{if(funcoes[d.name])d.sub=funcoes[d.name]});
+const byId=id=>all.find(d=>d.id===id);
+all.filter(d=>d.link).forEach(d=>d.sub=byId(d.link).name);
+// subtítulo dos cargos: cargo + nome da instituição (ou o próprio texto, se não for um apelido)
+all.filter(d=>d.cargos).forEach(d=>d.sub=d.cargos.map(linha=>linha.map((t,i)=>i%2?byId(t)?.curto??byId(t)?.name??t:t).join(" ")).join("\n"));
 
 const $=s=>document.querySelector(s); let W,H,GX; const GY=12,RG=80,IND=18;
 const stage=$("#stage"),chart=$("#chart");
 let zoom=1,sel=null,size={w:0,h:0};
-const CESTAS=["Movimento Pax","Pastoral Social","Obras Sociais Mosteiro São Geraldo"];
-const cestas=d=>{const [pax,ps,obras]=CESTAS;
-  const to=d.name===pax?[ps,obras]:d.name===ps||d.name===obras?[pax]:[];
+const cestas=d=>{const [pax,ps,obras]=CESTAS.map(byId);
+  const to=d===pax?[ps.name,obras.name]:d===ps||d===obras?[pax.name]:[];
   return to.length?"Cestas básicas: "+to.join(" e "):""};
 const par=all.find(d=>d.dotted);
-const placido=all.find(d=>d.name.startsWith("Dom Plácido"));
-const joined=k=>all.some(d=>d.join===k.name);
-const joined2=k=>all.some(d=>d.join2===k.name);
+const placido=byId("placido");
+const joined=k=>!!k.id&&all.some(d=>d.join===k.id);
+const joined2=k=>!!k.id&&all.some(d=>d.join2===k.id);
 const count=d=>d.kids.reduce((a,k)=>a+1+count(k),0);
 
 function card(d){
   const b=document.createElement("button");
-  b.className=`node t${d.type}`+(sel===d?" sel":"")+(d.generic?" gen":"")+(d.sub?.includes("\n")?" duplo":"");
+  b.className=`node t${d.type}`+(sel===d?" sel":"")+(d.generic?" gen":"")+(d.cargos?" cargos":"");
   const t=document.createElement("span");t.textContent=d.name;b.append(t);
   if(d.sub){const s=document.createElement("small");s.textContent=d.sub;t.append(s)}
-  const tg=d.join2?all.find(x=>x.name===d.join2).parent:d;
+  const tg=d.join2?byId(d.join2).parent:d;
   if(tg.kids.length){const c=document.createElement("span");c.className="tog";c.textContent=tg.open?"−":"+"+count(tg);b.append(c);b.setAttribute("aria-expanded",tg.open)}
   b.onclick=()=>{sel=d;if(tg.kids.length)tg.open=!tg.open;showPath(d);render(d)};
   return b;
@@ -138,12 +198,11 @@ function showPath(d){
   const el=$("#path");el.textContent="";
   chain.forEach((x,i)=>{if(i)el.append(" › ");const s=document.createElement(x===d?"b":"span");s.textContent=x.name;el.append(s)});
   if(d.dotted)el.append(` · linha pontilhada: ${d.dotted.name} (${d.dotted.sub})`);
-  const other=d.link||all.find(x=>x.link===d.name)?.name;
-  if(other)el.append(` · linha pontilhada: ${other}`);
-  const j=d.join||all.find(x=>x.join===d.name)?.name;
-  if(j)el.append(` · linha pontilhada: ${j}`);
-  const j2=d.join2||all.find(x=>x.join2===d.name)?.name;
-  if(j2)el.append(` · ligação: ${j2}`);
+  // ligações nos dois sentidos: deste item para outro, ou de outro para este
+  const ligado=campo=>d[campo]?byId(d[campo]):d.id&&all.find(x=>x[campo]===d.id);
+  [["link","linha pontilhada"],["join","linha pontilhada"],["join2","ligação"]].forEach(([campo,texto])=>{
+    const o=ligado(campo);if(o)el.append(` · ${texto}: ${o.name}`);
+  });
   if(cestas(d))el.append(` · ${cestas(d)}`);
 }
 
@@ -162,10 +221,9 @@ function layoutV(d,depth,left){
   }else d.x=left;
   return {right,bottom};
 }
-// Ajustes finos após o layout em relação ao Colégio, ao Movimento Pax e às Obras Sociais
+// Ajustes finos após o layout (usa os apelidos definidos nos dados)
 function compact(){
-  const find=n=>all.find(d=>d.name.startsWith(n));
-  const sb=find("Dom Subprior"), mc=find("Dom Marcelo"), col=find("Colégio Santo Américo"), pax=find("Movimento Pax"), ob=placido.kids[0];
+  const sb=byId("subprior"), mc=byId("marcelo"), col=byId("colegio"), pax=byId("pax"), ob=byId("obras");
   if(!root.open)return;
   if(sb.open)if(vertical)sb.x=col.x;else sb.y=(col.y+pax.y-8)/2;
   if(!placido.open){if(vertical)mc.x=(sb.x+placido.x)/2;else mc.y=(sb.y+placido.y)/2;return}
@@ -176,11 +234,16 @@ function compact(){
     const px=sb.open?pax.x+D+W/6:sb.x+2*(W+g);
     mc.x=px-W-g;
     const dx=px-W/6-ob.x; after.forEach(d=>shift(d,dx,0)); placido.x=px;
-    root.x=(first.x+last.x)/2;
-    // Dom João, Dom Marcelo e Dom Plácido equidistantes, cada um centralizado sobre o ponto em que as suas linhas se separam; a linha de baixo não se move
-    root.x=Math.max(root.x,root.kids[root.kids.indexOf(sb)-1].x+W+GX+W+56-48); // sem sobrepor Dom Lucas quando há ramos fechados
-    [sb,mc,placido].forEach((d,i)=>d.x=root.x+48+(i-1)*(W+56)); // cada um no meio das suas linhas; 48 = posição de Dom Marcelo
+    // subprior, marcelo e placido equidistantes, cada um sobre o ponto em que as suas linhas se separam;
+    // a posição parte de "obras", para não mudar quando outros ramos são recolhidos
+    const passo=W+IND+GX, meio=ob.x-passo/2, dist=passo+W/12;
+    const prev=root.kids[root.kids.indexOf(sb)-1];
+    const falta=prev.x+W+GX-(meio-dist); // evita sobrepor o card à esquerda
+    const sobra=Math.max(0,falta);
+    if(sobra)[sb,...after].forEach(d=>shift(d,sobra,0));
+    [sb,mc,placido].forEach((d,i)=>d.x=meio+sobra+(i-1)*dist);
     last.x=Math.max(last.x,placido.x+W+GX);
+    root.x=(first.x+last.x)/2;
   }else{
     const dy=Math.min(H+GY,Math.max(0,placido.y-sb.y-2*(H+GY)));
     after.forEach(d=>shift(d,0,-dy));
@@ -208,12 +271,12 @@ function drawV(){
   })(root);
   const visible=d=>{for(let x=d.parent;x;x=x.parent)if(!x.open)return false;return true};
   all.filter(d=>d.join).forEach(d=>{
-    const o=all.find(x=>x.name===d.join);
+    const o=byId(d.join);
     if(visible(d)&&visible(o)){line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${o.x+W*2/3}V${o.y}`,"apoio");svg.prepend(svg.lastChild)}
-    const p=all.find(x=>x.name===d.join2);
+    const p=byId(d.join2);
     if(visible(d)&&visible(p))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${p.x+W/3}V${p.y}`);
   });
-  // Bispo e Dom Abade
+  // isenção diocesana: linha até o Abade
   if(visible(par)){
     const x=par.x+W/2, vx=Math.max(par.x+40,root.x+W+GX);
     const e=ext(par);e.style.left=vx+"px";e.style.top=root.y+"px";stage.append(e);
@@ -238,21 +301,21 @@ function drawV(){
       [root.x,vx].forEach(x=>line(`M${px+W/2} ${top+H}V${top+H+RG/2}H${x+W/2}V${y}`));
     }
   }
-  // Colégio Santo Américo – “Espaço Musical Eszterháza”
+  // ligações "link"
   all.filter(d=>d.link).forEach(d=>{
-    const o=all.find(x=>x.name===d.link);
+    const o=byId(d.link);
     if(visible(d)&&visible(o))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+14}H${o.x+W/2}V${o.y+H}`,"escola");
   });
-  // Dom Plácido – unidades do Dom Francisco (pontilhada, por baixo da linha principal)
+  // linhas pontilhadas de "placido" até as unidades da paróquia
   if(visible(placido)&&par.open)par.kids.forEach(k=>{
     line(`M${placido.x+W/2} ${placido.y+H}V${placido.y+H+RG/2}H${k.x+W/2}V${k.y}`,"apoio");svg.prepend(svg.lastChild);
   });
-  // Cestas básicas: saem do mesmo ponto do Movimento Pax e passam por baixo dos cards
-  const [pax,ps,obras]=CESTAS.map(x=>all.find(d=>d.name===x));
+  // cestas básicas: saem do mesmo ponto do primeiro item e passam por baixo dos cards
+  const [pax,ps,obras]=CESTAS.map(byId);
   if(visible(pax)){
     const ends=[obras,ps].filter(visible), y=pax.y+H+20;
     if(ends.length){
-      // tronco único do Movimento Pax; separa diante das Obras Sociais
+      // tronco único; separa diante do primeiro destino
       const split=ends[0].x+W/2;
       line(`M${pax.x+W/2} ${pax.y+H}V${y}H${split}`,"cesta");
       ends.forEach(to=>line(`M${split} ${y}H${to.x+W/2}V${to.y+H}`,"cesta"));
@@ -273,7 +336,7 @@ function layoutH(d,depth,top){
 function drawH(){
   stage.textContent="";
   const bottom=layoutH(root,0,20);
-  if(placido.open)placido.y=placido.kids[0].y+8; // linha reta até Obras Sociais
+  if(placido.open)placido.y=placido.kids[0].y+8; // linha reta até a primeira unidade
   compact();
   const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");
   stage.append(svg);
@@ -287,7 +350,7 @@ function drawH(){
       line(`M${x1} ${y1}H${m}V${y2}H${x2}`);draw(k);
     });
   })(root);
-  // Bispo ligado à Paróquia por linha pontilhada
+  // item da linha pontilhada de isenção
   let shown=true;for(let x=par.parent;x;x=x.parent)shown=shown&&x.open;
   const low=root.y+H+28, ay=par.y+H/2, vy=shown?Math.max(ay-H/2,low):low;
   const e=ext(par);e.style.left=root.x+"px";e.style.top=vy+"px";stage.append(e);
@@ -313,23 +376,23 @@ function drawH(){
   // ligações entre unidades
   const visible=d=>{for(let x=d.parent;x;x=x.parent)if(!x.open)return false;return true};
   all.filter(d=>d.join).forEach(d=>{
-    const o=all.find(x=>x.name===d.join);
+    const o=byId(d.join);
     if(visible(d)&&visible(o)){line(`M${d.x+W} ${d.y+H/2}H${d.x+W+GX/2}V${o.y+H/2+8}H${o.x}`,"apoio");svg.prepend(svg.lastChild)}
-    const p=all.find(x=>x.name===d.join2);
+    const p=byId(d.join2);
     if(visible(d)&&visible(p))line(`M${d.x+W} ${d.y+H/2}H${d.x+W+GX/2}V${p.y+H/2-8}H${p.x}`);
   });
   all.filter(d=>d.link).forEach(d=>{
-    const o=all.find(x=>x.name===d.link);
+    const o=byId(d.link);
     if(visible(d)&&visible(o))line(`M${d.x+W} ${d.y+40}H${d.x+W+12}V${o.y+12}H${o.x+W}`,"escola");
   });
-  // Dom Plácido – unidades do Dom Francisco (pontilhada, por baixo da linha principal)
+  // linhas pontilhadas de "placido" até as unidades da paróquia
   if(visible(placido)&&par.open)par.kids.forEach(k=>{
     line(`M${placido.x+W} ${placido.y+H/2}H${placido.x+W+GX/2}V${k.y+H/2}H${k.x}`,"apoio");svg.prepend(svg.lastChild);
   });
-  // Cestas básicas: linhas verdes entre as três unidades
-  const [pax,ps,obras]=CESTAS.map(x=>all.find(d=>d.name===x));
+  // cestas básicas: linhas verdes entre as três unidades
+  const [pax,ps,obras]=CESTAS.map(byId);
   const label=(x,y,cls)=>{const l=document.createElement("div");l.className="lbl verde "+cls;l.textContent="Cestas básicas";l.style.left=x+"px";l.style.top=y+"px";stage.append(l)};
-  // saem do mesmo ponto do Movimento Pax e seguem por canais separados
+  // saem do mesmo ponto e seguem por canais separados
   if(visible(pax)){
     const ends=[obras,ps].filter(visible), x=pax.x+W+14;
     if(ends.length){
@@ -343,11 +406,6 @@ function drawH(){
 }
 // níveis -1 e -2 (recolhidos por padrão); "up" = quantos estão visíveis
 let up=0;
-const SUP={
-  papa:{name:"Papa Leão XIV",sub:"Santa Sé, Vaticano",white:true},
-  cirill:{name:"Dom Arquiabade Cirill Tamás Hortobágyi",sub:"Arquiabadia de Pannonhalma, Hungria"},
-  odilo:{name:"Cardeal Dom Sérgio da Rocha",sub:"Arquidiocese de São Paulo, Brasil",nota:"Posse em 13/02/2027",ate:new Date(2027,1,13),dash:true}
-};
 function sup(d,x,y){
   const e=document.createElement("div");
   e.className="node sup"+(d.dash?" dash":"")+(d.white?" papa":"");
@@ -361,7 +419,8 @@ function sup(d,x,y){
 // horizontal é o padrão; o botão alterna para vertical
 let vertical=false;
 function drawChart(){
-  [W,H,GX]=vertical?[180,88,24]:[230,52,56];
+  [W,H,GX]=vertical?[230,136,24]:[330,96,56]; // largura, altura e espaço entre cards
+  stage.style.setProperty("--w",W+"px");stage.style.setProperty("--h",H+"px");
   stage.classList.toggle("v",vertical);
   $("#dir").textContent=vertical?"→ Modo horizontal":"↓ Modo vertical";
   vertical?drawV():drawH();
@@ -389,16 +448,17 @@ function fit(){
   zoom=Math.max(.4,Math.min(1,chart.clientWidth/size.w,chart.clientHeight/size.h));
   applyZoom();chart.scrollTo(0,0);
 }
+// abre num tamanho legível (rola para ver o resto); o botão "Ajustar" mostra tudo de uma vez
 function start(){
-  if(innerWidth>=700){fit();return}
-  zoom=.65;applyZoom();
+  if(innerWidth>=700){fit();zoom=Math.max(.85,zoom)}else zoom=.75;
+  applyZoom();
   if(vertical)chart.scrollTo((root.x+W/2)*zoom-chart.clientWidth/2,0);
   else chart.scrollTo(0,(root.y+H/2)*zoom-chart.clientHeight/2);
 }
 addEventListener("resize",()=>applyZoom());
 $("#dir").onclick=()=>{vertical=!vertical;render();start()};
-$("#prel").onclick=()=>{up=up?0:2;render();fit()};
-$("#open").onclick=()=>{up=2;all.forEach(d=>d.open=true);render();fit()};
+$("#prel").onclick=()=>{up=up?0:2;render();start()};
+$("#open").onclick=()=>{up=2;all.forEach(d=>d.open=true);render();start()};
 $("#close").onclick=()=>{up=0;all.forEach(d=>d.open=d===root);render();chart.scrollTo(0,0)};
 $("#down").onclick=()=>{
   const c=closed(), level=Math.min(...c.map(depthOf));
