@@ -35,30 +35,30 @@ To publish it with GitHub Pages, enable Pages in the repository settings. The ch
 
 ## Editing the chart
 
-All data lives in the `<script>` block of `organograma.html`.
+All data is in the block marked `DADOS` in the `<script>` of `index.html`. Each name is written once.
 
 | What | Where |
 | --- | --- |
-| Hierarchy | `root`, built with `n(name, type, children, extra)` |
-| People without sub-items | `p(name)` |
-| People's roles | `funcoes` |
+| Hierarchy, names, subtitles | `root`, built with `abade`, `monge`, `unidade` and `pessoa` |
+| Subtitles shared by several cards | Constants at the top of the block |
+| Abbey name | The `<title>` element |
 | Upper levels (Pope and prelates) | `SUP` |
-| Food basket ("cestas básicas") links | `CESTAS` |
+| Line labels | `ISENCAO`, `PROVINCIA`, `CESTAS_NOME` |
+| Food basket links | `CESTAS` |
 
-`type` (0 to 3) sets the card's accent color. The `extra` object accepts:
+Each item takes a name, a subtitle and optional settings:
 
-- `sub`: subtitle
-- `link`, `join`, `join2`: connections to another unit, given by its exact name
+- `kids`: items below this one
+- `id`: short alias, needed when the code or another item refers to this one
+- `link`, `join`, `join2`: connections to another item, given by its `id`
+- `cargos`: roles shown as the subtitle, alternating text and `id`
+- `curto`: shorter name used inside roles
 - `dotted`: an external authority, as `{name, sub}`
 - `generic`: placeholder styling
 
-Some subtitles are assigned after the tree is built and override `sub`. This applies to roles in `funcoes` and to certain units.
-
 In `SUP`, an entry with `nota` and `ate` shows the note only until that date, based on the viewer's clock.
 
-### Renaming or moving units
-
-Several connections and layout adjustments look up cards **by name**, and some assume their current position in the tree. After renaming or moving a unit, search the script for its old name, including shortened forms such as `"Dom Plácido"`. Then check both layouts with everything expanded and collapsed.
+Renaming an item is safe. Moving one may need a check of both layouts, because some layout adjustments assume the current tree.
 
 ## Privacy
 
