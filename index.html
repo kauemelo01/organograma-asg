@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organograma da Abadia São Geraldo</title>
-<meta name="claude:search" content="Organograma da Abadia São Geraldo, com diagrama hierárquico horizontal ou vertical. Permite abrir e fechar ramos, ampliar e ver a linha hierárquica de cada item, com isenção diocesana em linha pontilhada.">
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#23201c;--mute:#6d665c;--line:#b9b0a1;--c0:#766955;--c1:#8a6116;--c2:#2f5d62;--c3:#59636e;--cg:#2e7d32;--c4:#5b3f8c;--cp:#d4a600}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#bfae94;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;--cp:#ffd43b;color-scheme:dark}}
@@ -48,18 +47,18 @@ path.cesta{stroke:var(--cg);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:r
 .v .node .tog{position:absolute;right:6px;bottom:5px}
 path.apoio{stroke-dasharray:3 5;stroke-linecap:round}
 path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(in srgb,var(--c0) 45%,transparent);stroke-width:1.5}
-.area{position:absolute;white-space:nowrap;color:var(--c0);font-size:17px;font-weight:600;line-height:1.2}
-.area small{display:block;font-size:13px;font-weight:400}
+.area{position:absolute;white-space:nowrap;color:var(--c0);font-size:17px;line-height:1.2}
+.area small{display:block;font-size:13px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Organograma da Abadia São Geraldo</h1>
+  <h1></h1>
   <button id="theme"></button>
   <button id="dir"></button>
-  <button id="prel">Expandir prelados</button>
+  <button id="prel"></button>
   <button id="down">↓ Descer um nível</button><button id="up">↑ Subir um nível</button>
-    <button id="open">Expandir tudo</button><button id="close">Recolher tudo</button>
+  <button id="open">Expandir tudo</button><button id="close">Recolher tudo</button>
   <span><button id="zo" aria-label="Diminuir">−</button> <button id="zi" aria-label="Ampliar">+</button> <button id="fit">Ajustar</button></span>
 </header>
 <div id="path">Clique em um item para ver a linha hierárquica e abrir ou fechar o ramo.</div>
@@ -79,7 +78,8 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 // ============================================================================
 
 // subtítulos usados em vários itens
-const ABADIA="Abadia São Geraldo";
+// o nome da abadia vem do <title>, no topo do arquivo ("Organograma da ...")
+const ABADIA=document.title.replace("Organograma da ","");
 const PAROQUIA="Paróquia São Bento do Morumbi";
 const PARAISOPOLIS="Paraisópolis";
 const COORDENADOR="Coordenador";
@@ -127,7 +127,7 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{kids:[
 
   monge("Dom Francisco F. Ganhor","",{
     cargos:[["Pároco da",PAROQUIA]],
-    // linha pontilhada de isenção diocesana
+    // autoridade ligada pela linha pontilhada de isenção
     dotted:{name:"Bispo Dom Valdir José de Castro",sub:"Diocese do Campo Limpo"},
     kids:[
       unidade("Pastoral Social",PAROQUIA,{id:"pastoral",kids:[
@@ -157,7 +157,11 @@ const SUP={
   odilo:{name:"Cardeal Dom Sérgio da Rocha",sub:"Arquidiocese de São Paulo, Brasil",nota:"Posse em 13/02/2027",ate:new Date(2027,1,13),dash:true}
 };
 
-// ligados entre si pela linha verde "Cestas básicas" (apelidos, nesta ordem)
+// rótulos das linhas
+const ISENCAO="isenção diocesana";
+const PROVINCIA="província eclesiástica";
+// itens ligados pela linha verde (apelidos, nesta ordem)
+const CESTAS_NOME="Cestas básicas";
 const CESTAS=["pax","pastoral","obras"];
 // ============================== fim dos dados ================================
 
@@ -173,7 +177,7 @@ const stage=$("#stage"),chart=$("#chart");
 let zoom=1,sel=null,size={w:0,h:0};
 const cestas=d=>{const [pax,ps,obras]=CESTAS.map(byId);
   const to=d===pax?[ps.name,obras.name]:d===ps||d===obras?[pax.name]:[];
-  return to.length?"Cestas básicas: "+to.join(" e "):""};
+  return to.length?CESTAS_NOME+": "+to.join(" e "):""};
 const par=all.find(d=>d.dotted);
 const placido=byId("placido");
 const joined=k=>!!k.id&&all.some(d=>d.join===k.id);
@@ -235,14 +239,12 @@ function compact(){
   if(vertical){
     const g=GX+IND, D=W+(pax.open?IND:0)+GX;
     const px=sb.open?pax.x+D+W/6:sb.x+2*(W+g);
-    mc.x=px-W-g;
-    const dx=px-W/6-ob.x; after.forEach(d=>shift(d,dx,0)); placido.x=px;
+    const dx=px-W/6-ob.x; after.forEach(d=>shift(d,dx,0));
     // subprior, marcelo e placido equidistantes, cada um sobre o ponto em que as suas linhas se separam;
     // a posição parte de "obras", para não mudar quando outros ramos são recolhidos
     const passo=W+IND+GX, meio=ob.x-passo/2, dist=passo+W/12;
     const prev=root.kids[root.kids.indexOf(sb)-1];
-    const falta=prev.x+W+GX-(meio-dist); // evita sobrepor o card à esquerda
-    const sobra=Math.max(0,falta);
+    const sobra=Math.max(0,prev.x+W+GX-(meio-dist)); // evita sobrepor o card à esquerda
     if(sobra)[sb,...after].forEach(d=>shift(d,sobra,0));
     [sb,mc,placido].forEach((d,i)=>d.x=meio+sobra+(i-1)*dist);
     last.x=Math.max(last.x,placido.x+W+GX);
@@ -258,7 +260,7 @@ function compact(){
 // área da paróquia: envolve o pároco e tudo o que está visível abaixo dele
 function areaParoquia(svg){
   const itens=[];(function junta(d){if(d.open)d.kids.forEach(k=>{itens.push(k);junta(k)})})(par);
-  for(let x=par.parent;x;x=x.parent)if(!x.open)return null;
+  if(!isVisible(par))return null;
   const P=12,T=44; // margem e altura do título
   const todos=[par,...itens];
   const x1=Math.min(...todos.map(d=>d.x))-P, x2=Math.max(...todos.map(d=>d.x+W))+P;
@@ -299,20 +301,19 @@ function drawV(){
       draw(k);
     });
   })(root);
-  const visible=d=>{for(let x=d.parent;x;x=x.parent)if(!x.open)return false;return true};
   all.filter(d=>d.join).forEach(d=>{
     const o=byId(d.join);
-    if(visible(d)&&visible(o)){line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${o.x+W*2/3}V${o.y}`,"apoio");svg.prepend(svg.lastChild)}
+    if(isVisible(d)&&isVisible(o)){line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${o.x+W*2/3}V${o.y}`,"apoio");svg.prepend(svg.lastChild)}
     const p=byId(d.join2);
-    if(visible(d)&&visible(p))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${p.x+W/3}V${p.y}`);
+    if(isVisible(d)&&isVisible(p))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+RG/2}H${p.x+W/3}V${p.y}`);
   });
-  // isenção diocesana: linha até o Abade
-  if(visible(par)){
+  // bispo: linha pontilhada até o Abade
+  if(isVisible(par)){
     const x=par.x+W/2, vx=Math.max(par.x+40,root.x+W+GX);
     const e=ext(par);e.style.left=vx+"px";e.style.top=root.y+"px";stage.append(e);
     const lx=Math.max(x,vx+24);
     line(`M${lx} ${root.y+H}V${root.y+H+14}H${x}V${par.y}`,"dot");svg.prepend(svg.lastChild); // por baixo da linha principal
-    label("isenção diocesana",lx+8,root.y+H+4);
+    label(ISENCAO,lx+8,root.y+H+4);
     maxX=Math.max(maxX,vx+W);
   }else{
     const vx=root.x+W+GX*2;
@@ -320,11 +321,11 @@ function drawV(){
     maxX=Math.max(maxX,vx+W);
   }
   if(up){
-    const vx=visible(par)?Math.max(par.x+40,root.x+W+GX):root.x+W+GX*2, y=root.y-(H+RG);
+    const vx=isVisible(par)?Math.max(par.x+40,root.x+W+GX):root.x+W+GX*2, y=root.y-(H+RG);
     sup(SUP.cirill,root.x,y);sup(SUP.odilo,vx,y);
     line(`M${root.x+W/2} ${y+H}V${root.y}`);
     line(`M${vx+W/2} ${y+H}V${root.y}`,"dot");
-    label("província eclesiástica",vx+W/2+8,y+H+RG/2-8);
+    label(PROVINCIA,vx+W/2+8,y+H+RG/2-8);
     if(up>1){
       const top=y-(H+RG), px=(root.x+vx)/2;
       sup(SUP.papa,px,top);
@@ -334,22 +335,22 @@ function drawV(){
   // ligações "link"
   all.filter(d=>d.link).forEach(d=>{
     const o=byId(d.link);
-    if(visible(d)&&visible(o))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+14}H${o.x+W/2}V${o.y+H}`,"escola");
+    if(isVisible(d)&&isVisible(o))line(`M${d.x+W/2} ${d.y+H}V${d.y+H+14}H${o.x+W/2}V${o.y+H}`,"escola");
   });
   // linhas pontilhadas de "placido" até as unidades da paróquia
-  if(visible(placido)&&par.open)par.kids.forEach(k=>{
+  if(isVisible(placido)&&par.open)par.kids.forEach(k=>{
     line(`M${placido.x+W/2} ${placido.y+H}V${placido.y+H+RG/2}H${k.x+W/2}V${k.y}`,"apoio");svg.prepend(svg.lastChild);
   });
   // cestas básicas: saem do mesmo ponto do primeiro item e passam por baixo dos cards
   const [pax,ps,obras]=CESTAS.map(byId);
-  if(visible(pax)){
-    const ends=[obras,ps].filter(visible), y=pax.y+H+20;
+  if(isVisible(pax)){
+    const ends=[obras,ps].filter(isVisible), y=pax.y+H+20;
     if(ends.length){
       // tronco único; separa diante do primeiro destino
       const split=ends[0].x+W/2;
       line(`M${pax.x+W/2} ${pax.y+H}V${y}H${split}`,"cesta");
       ends.forEach(to=>line(`M${split} ${y}H${to.x+W/2}V${to.y+H}`,"cesta"));
-      label("Cestas básicas",ends[0].x-92,y-7,"verde");
+      label(CESTAS_NOME,ends[0].x-92,y-7,"verde");
     }
   }
   const area=areaParoquia(svg);
@@ -381,14 +382,14 @@ function drawH(){
       line(`M${x1} ${y1}H${m}V${y2}H${x2}`);draw(k);
     });
   })(root);
-  // item da linha pontilhada de isenção
-  let shown=true;for(let x=par.parent;x;x=x.parent)shown=shown&&x.open;
+  // bispo, ligado ao pároco pela linha pontilhada de isenção
+  const shown=isVisible(par);
   const low=root.y+H+28, ay=par.y+H/2, vy=shown?Math.max(ay-H/2,low):low;
   const e=ext(par);e.style.left=root.x+"px";e.style.top=vy+"px";stage.append(e);
   if(shown){
     const x1=root.x+W,g=par.x-12;
     line(`M${x1} ${vy+H/2}H${g}V${ay}H${par.x}`,"dot");svg.prepend(svg.lastChild); // por baixo da linha principal
-    const l=document.createElement("div");l.className="lbl";l.textContent="isenção diocesana";
+    const l=document.createElement("div");l.className="lbl";l.textContent=ISENCAO;
     l.style.left=(root.x+4)+"px";l.style.top=(vy+H+4)+"px";stage.append(l);
   }
   if(up){
@@ -396,7 +397,7 @@ function drawH(){
     sup(SUP.cirill,x,root.y);sup(SUP.odilo,x,vy);
     line(`M${x+W} ${root.y+H/2}H${root.x}`);
     line(`M${x+W} ${vy+H/2}H${root.x}`,"dot");
-    const l=document.createElement("div");l.className="lbl";l.textContent="província eclesiástica";
+    const l=document.createElement("div");l.className="lbl";l.textContent=PROVINCIA;
     l.style.left=(x+4)+"px";l.style.top=(vy+H+4)+"px";stage.append(l);
     if(up>1){
       const px=x-(W+GX), py=(root.y+vy)/2;
@@ -405,27 +406,26 @@ function drawH(){
     }
   }
   // ligações entre unidades
-  const visible=d=>{for(let x=d.parent;x;x=x.parent)if(!x.open)return false;return true};
   all.filter(d=>d.join).forEach(d=>{
     const o=byId(d.join);
-    if(visible(d)&&visible(o)){line(`M${d.x+W} ${d.y+H/2}H${d.x+W+GX/2}V${o.y+H/2+8}H${o.x}`,"apoio");svg.prepend(svg.lastChild)}
+    if(isVisible(d)&&isVisible(o)){line(`M${d.x+W} ${d.y+H/2}H${d.x+W+GX/2}V${o.y+H/2+8}H${o.x}`,"apoio");svg.prepend(svg.lastChild)}
     const p=byId(d.join2);
-    if(visible(d)&&visible(p))line(`M${d.x+W} ${d.y+H/2}H${d.x+W+GX/2}V${p.y+H/2-8}H${p.x}`);
+    if(isVisible(d)&&isVisible(p))line(`M${d.x+W} ${d.y+H/2}H${d.x+W+GX/2}V${p.y+H/2-8}H${p.x}`);
   });
   all.filter(d=>d.link).forEach(d=>{
     const o=byId(d.link);
-    if(visible(d)&&visible(o))line(`M${d.x+W} ${d.y+40}H${d.x+W+12}V${o.y+12}H${o.x+W}`,"escola");
+    if(isVisible(d)&&isVisible(o))line(`M${d.x+W} ${d.y+40}H${d.x+W+12}V${o.y+12}H${o.x+W}`,"escola");
   });
   // linhas pontilhadas de "placido" até as unidades da paróquia
-  if(visible(placido)&&par.open)par.kids.forEach(k=>{
+  if(isVisible(placido)&&par.open)par.kids.forEach(k=>{
     line(`M${placido.x+W} ${placido.y+H/2}H${placido.x+W+GX/2}V${k.y+H/2}H${k.x}`,"apoio");svg.prepend(svg.lastChild);
   });
   // cestas básicas: linhas verdes entre as três unidades
   const [pax,ps,obras]=CESTAS.map(byId);
-  const label=(x,y,cls)=>{const l=document.createElement("div");l.className="lbl verde "+cls;l.textContent="Cestas básicas";l.style.left=x+"px";l.style.top=y+"px";stage.append(l)};
+  const label=(x,y,cls)=>{const l=document.createElement("div");l.className="lbl verde "+cls;l.textContent=CESTAS_NOME;l.style.left=x+"px";l.style.top=y+"px";stage.append(l)};
   // saem do mesmo ponto e seguem por canais separados
-  if(visible(pax)){
-    const ends=[obras,ps].filter(visible), x=pax.x+W+14;
+  if(isVisible(pax)){
+    const ends=[obras,ps].filter(isVisible), x=pax.x+W+14;
     if(ends.length){
       const split=ends[0].y+40;
       line(`M${pax.x+W} ${pax.y+40}H${x}V${split}`,"cesta");
@@ -463,7 +463,7 @@ function applyZoom(){
   stage.style.marginLeft=(vertical?Math.max(0,(chart.clientWidth-size.w*zoom)/2):0)+"px";
   stage.style.marginRight=size.w*(zoom-1)+"px";stage.style.marginBottom=size.h*(zoom-1)+"px";
 }
-// um nível por vez
+// profundidade, visibilidade e ramos fechados
 const depthOf=d=>d.parent?depthOf(d.parent)+1:0;
 const isVisible=d=>!d.parent||d.parent.open&&isVisible(d.parent);
 const closed=()=>all.filter(d=>d.kids.length&&!d.open&&isVisible(d));
@@ -528,6 +528,7 @@ $("#theme").onclick=()=>{const t=isDark()?"light":"dark";root_.dataset.theme=t;t
 mq.addEventListener("change",themeLabel);
 new MutationObserver(themeLabel).observe(root_,{attributeFilter:["data-theme"]});
 themeLabel();
+$("h1").textContent=document.title;
 render();start();
 </script>
 </body>
