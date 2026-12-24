@@ -6,9 +6,9 @@
 <title>Organograma da Abadia São Geraldo</title>
 <meta name="claude:search" content="Organograma da Abadia São Geraldo, com diagrama hierárquico horizontal ou vertical. Permite abrir e fechar ramos, ampliar e ver a linha hierárquica de cada item, com isenção diocesana em linha pontilhada.">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#23201c;--mute:#6d665c;--line:#b9b0a1;--c0:#6e1f2b;--c1:#8a6116;--c2:#2f5d62;--c3:#59636e;--cg:#2e7d32;--c4:#5b3f8c;--cp:#d4a600}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#d9808c;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;--cp:#ffd43b;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#d9808c;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;--cp:#ffd43b;color-scheme:dark}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#23201c;--mute:#6d665c;--line:#b9b0a1;--c0:#766955;--c1:#8a6116;--c2:#2f5d62;--c3:#59636e;--cg:#2e7d32;--c4:#5b3f8c;--cp:#d4a600}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#bfae94;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;--cp:#ffd43b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#171614;--card:#23211e;--ink:#eee9e0;--mute:#a59d91;--line:#605a51;--c0:#bfae94;--c1:#d9ae5c;--c2:#79b8bd;--c3:#a7b2bf;--cg:#7bc67e;--c4:#b9a0e8;--cp:#ffd43b;color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -47,6 +47,9 @@ path.cesta{stroke:var(--cg);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:r
 .v .node.cargos{padding-bottom:18px}
 .v .node .tog{position:absolute;right:6px;bottom:5px}
 path.apoio{stroke-dasharray:3 5;stroke-linecap:round}
+path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(in srgb,var(--c0) 45%,transparent);stroke-width:1.5}
+.area{position:absolute;white-space:nowrap;color:var(--c0);font-size:17px;font-weight:600;line-height:1.2}
+.area small{display:block;font-size:13px;font-weight:400}
 </style>
 </head>
 <body>
@@ -252,6 +255,33 @@ function compact(){
     root.y=(first.y+last.y)/2;
   }
 }
+// área da paróquia: envolve o pároco e tudo o que está visível abaixo dele
+function areaParoquia(svg){
+  const itens=[];(function junta(d){if(d.open)d.kids.forEach(k=>{itens.push(k);junta(k)})})(par);
+  for(let x=par.parent;x;x=x.parent)if(!x.open)return null;
+  const P=12,T=44; // margem e altura do título
+  const todos=[par,...itens];
+  const x1=Math.min(...todos.map(d=>d.x))-P, x2=Math.max(...todos.map(d=>d.x+W))+P;
+  const y1=Math.min(...todos.map(d=>d.y))-P, y2=Math.max(...todos.map(d=>d.y+H))+P;
+  let forma,tx=x1+10,ty;
+  let direita=x2;
+  if(vertical){
+    // contorno em degrau, para não passar por cima dos monges ao lado; título à direita do pároco
+    const ux=itens.length?Math.min(...itens.map(d=>d.x))-P:x1, uy=itens.length?Math.min(...itens.map(d=>d.y))-P:y1;
+    const a=par.x-P;
+    tx=par.x+W+32;ty=par.y+H/2-24;
+    direita=Math.max(itens.length?x2:0,tx+350); // cabe o título mesmo com o ramo recolhido
+    forma=itens.length?`M${a} ${y1}H${direita}V${y2}H${ux}V${uy}H${a}Z`:`M${a} ${y1}H${direita}V${y2}H${a}Z`;
+  }else{
+    forma=`M${x1} ${y1-T}H${x2}V${y2}H${x1}Z`;ty=y1-T+6;
+  }
+  const el=document.createElementNS("http://www.w3.org/2000/svg","path");
+  el.setAttribute("d",forma);el.setAttribute("class","paroquia");svg.prepend(el);
+  const t=document.createElement("div");t.className="area";t.textContent=PAROQUIA;
+  const s=document.createElement("small");s.textContent="confiada aos monges";t.append(s);
+  t.style.left=tx+"px";t.style.top=ty+"px";stage.append(t);
+  return {right:direita,bottom:y2};
+}
 function drawV(){
   stage.textContent="";
   const {right,bottom}=layoutV(root,0,20);
@@ -322,13 +352,14 @@ function drawV(){
       label("Cestas básicas",ends[0].x-92,y-7,"verde");
     }
   }
-  size={w:maxX+20,h:bottom+44};applyZoom();
+  const area=areaParoquia(svg);
+  size={w:Math.max(maxX,area?.right??0)+20,h:Math.max(bottom,area?.bottom??0)+44};applyZoom();
 }
 function layoutH(d,depth,top){
   d.x=(depth+up)*(W+GX)+20;
   let bottom=top;
   if(d.open&&d.kids.length){
-    d.kids.forEach((k,i)=>{bottom=layoutH(k,depth+1,bottom+(i?GY:0))});
+    d.kids.forEach((k,i)=>{bottom=layoutH(k,depth+1,bottom+(i?GY:0)+(k===par?56:0))});
     d.y=(d.kids[0].y+d.kids[d.kids.length-1].y)/2;
   }else{d.y=top;bottom=top+H}
   return Math.max(bottom,d.y+H);
@@ -402,7 +433,8 @@ function drawH(){
       label(x-7,(pax.y+H+ends[0].y)/2-10,"pe");
     }
   }
-  size={w:maxX+20,h:Math.max(bottom,vy+H+20)+20};applyZoom();
+  const area=areaParoquia(svg);
+  size={w:Math.max(maxX,area?.right??0)+20,h:Math.max(bottom,vy+H+20,area?.bottom??0)+20};applyZoom();
 }
 // níveis -1 e -2 (recolhidos por padrão); "up" = quantos estão visíveis
 let up=0;
