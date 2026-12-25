@@ -27,6 +27,7 @@ path.dot{stroke:var(--c0);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:rou
 .node .txt{flex:1}
 .foto{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover}
 .foto.logo{border-radius:10px;background:#fff}
+.foto.grande{width:84px;height:84px}
 .node small{display:block;white-space:pre-line;line-height:1.15;color:var(--mute);font-size:13px}
 .t0{--k:var(--c4)}.t1{--k:var(--c1)}.t2{--k:var(--c2)}.t3{--k:var(--c3)}
 .ext{border:2px dashed var(--c0)}
@@ -49,7 +50,8 @@ path.cesta{stroke:var(--cg);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:r
 .v .node .tog{position:absolute;right:6px;bottom:5px}
 path.apoio{stroke-dasharray:3 5;stroke-linecap:round}
 path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(in srgb,var(--c0) 45%,transparent);stroke-width:1.5}
-.area{position:absolute;white-space:nowrap;color:var(--c0);font-size:17px;line-height:1.2}
+.area{position:absolute;display:flex;align-items:center;gap:12px;white-space:nowrap;color:var(--c0);font-size:17px;line-height:1.2}
+.area img{width:var(--logo);height:var(--logo);border-radius:10px;background:#fff}
 .area small{display:block;font-size:13px}
 </style>
 </head>
@@ -77,6 +79,7 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 //   curto:"Nome"     nome abreviado, usado só nos cargos dos subtítulos
 //   foto:"arquivo"   imagem thumbs/arquivo.jpg (quadrada, com o rosto no centro);
 //                    com "/" é o caminho completo. Se o arquivo não existir, o card fica sem foto
+//   grande:true      foto maior, para logotipos com texto
 //   link / join / join2:"apelido"   ligações extras com outro item
 //   cargos:[["Reitor do","apelido"]]   um colchete por linha, alternando texto e apelido; o nome é preenchido sozinho
 // ============================================================================
@@ -85,6 +88,7 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 // o nome da abadia vem do <title>, no topo do arquivo ("Organograma da ...")
 const ABADIA=document.title.replace("Organograma da ","");
 const PAROQUIA="Paróquia São Bento do Morumbi";
+const LOGO_PAROQUIA="thumbs/paroquia.jpg"; // aparece junto ao título da área da paróquia
 const PARAISOPOLIS="Paraisópolis";
 const COORDENADOR="Coordenador";
 const SECRETARIO="Secretário";
@@ -122,10 +126,10 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",
   monge("Dom Marcelo A. Molinero","",{foto:"domMarcelo",id:"marcelo",cargos:[["Codiretor das","obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
 
   monge("Dom Plácido F. Guarnieri","",{foto:"domPlacido",id:"placido",cargos:[["Codiretor das","obras"],["Vigário da",PAROQUIA]],kids:[
-    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{foto:"obras",id:"obras",curto:"Obras Sociais MSG",kids:[
-      unidade("CEI Dom José Gaspar","Vila Morse",{foto:"ceiGaspar"}),
-      unidade("CEI Santa Escolástica",PARAISOPOLIS,{foto:"ceiEscolastica"}),
-      unidade("CEI Santo Estêvão Rei",PARAISOPOLIS,{foto:"ceiEstevao"})
+    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{foto:"obras",grande:true,id:"obras",curto:"Obras Sociais MSG",kids:[
+      unidade("CEI Dom José Gaspar","Vila Morse",{foto:"ceiGaspar",grande:true}),
+      unidade("CEI Santa Escolástica",PARAISOPOLIS,{foto:"ceiEscolastica",grande:true}),
+      unidade("CEI Santo Estêvão Rei",PARAISOPOLIS,{foto:"ceiEstevao",grande:true})
     ]})
   ]}),
 
@@ -192,7 +196,7 @@ const count=d=>d.kids.reduce((a,k)=>a+1+count(k),0);
 function foto(card,d){
   if(!d.foto)return;
   const i=document.createElement("img");
-  i.className="foto"+(d.type===2?" logo":"");i.alt="";i.draggable=false;
+  i.className="foto"+(d.type===2?" logo":"")+(d.grande?" grande":"");i.alt="";i.draggable=false;
   i.onerror=()=>i.remove();
   i.src=d.foto.includes("/")?d.foto:`thumbs/${d.foto}.jpg`;
   card.prepend(i);
@@ -274,7 +278,7 @@ function compact(){
 function areaParoquia(svg){
   const itens=[];(function junta(d){if(d.open)d.kids.forEach(k=>{itens.push(k);junta(k)})})(par);
   if(!isVisible(par))return null;
-  const P=12,T=44; // margem e altura do título
+  const P=12,L=vertical?120:80,T=L+12; // margem, tamanho do logo e altura do título
   const todos=[par,...itens];
   const x1=Math.min(...todos.map(d=>d.x))-P, x2=Math.max(...todos.map(d=>d.x+W))+P;
   const y1=Math.min(...todos.map(d=>d.y))-P, y2=Math.max(...todos.map(d=>d.y+H))+P;
@@ -284,16 +288,18 @@ function areaParoquia(svg){
     // contorno em degrau, para não passar por cima dos monges ao lado; título à direita do pároco
     const ux=itens.length?Math.min(...itens.map(d=>d.x))-P:x1, uy=itens.length?Math.min(...itens.map(d=>d.y))-P:y1;
     const a=par.x-P;
-    tx=par.x+W+32;ty=par.y+H/2-24;
-    direita=Math.max(itens.length?x2:0,tx+350); // cabe o título mesmo com o ramo recolhido
+    tx=par.x+W+32;ty=par.y+(H-L)/2;
+    direita=Math.max(itens.length?x2:0,tx+350+L); // cabem o logo e o título mesmo com o ramo recolhido
     forma=itens.length?`M${a} ${y1}H${direita}V${y2}H${ux}V${uy}H${a}Z`:`M${a} ${y1}H${direita}V${y2}H${a}Z`;
   }else{
     forma=`M${x1} ${y1-T}H${x2}V${y2}H${x1}Z`;ty=y1-T+6;
   }
   const el=document.createElementNS("http://www.w3.org/2000/svg","path");
   el.setAttribute("d",forma);el.setAttribute("class","paroquia");svg.prepend(el);
-  const t=document.createElement("div");t.className="area";t.textContent=PAROQUIA;
-  const s=document.createElement("small");s.textContent="confiada aos monges";t.append(s);
+  const t=document.createElement("div");t.className="area";t.style.setProperty("--logo",L+"px");
+  const logo=document.createElement("img");logo.src=LOGO_PAROQUIA;logo.alt="";logo.draggable=false;logo.onerror=()=>logo.remove();
+  const nome=document.createElement("div");nome.textContent=PAROQUIA;
+  const s=document.createElement("small");s.textContent="confiada aos monges";nome.append(s);t.append(logo,nome);
   t.style.left=tx+"px";t.style.top=ty+"px";stage.append(t);
   return {right:direita,bottom:y2};
 }
@@ -373,7 +379,7 @@ function layoutH(d,depth,top){
   d.x=(depth+up)*(W+GX)+20;
   let bottom=top;
   if(d.open&&d.kids.length){
-    d.kids.forEach((k,i)=>{bottom=layoutH(k,depth+1,bottom+(i?GY:0)+(k===par?56:0))});
+    d.kids.forEach((k,i)=>{bottom=layoutH(k,depth+1,bottom+(i?GY:0)+(k===par?104:0))});
     d.y=(d.kids[0].y+d.kids[d.kids.length-1].y)/2;
   }else{d.y=top;bottom=top+H}
   return Math.max(bottom,d.y+H);
