@@ -85,6 +85,7 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 // subtítulos usados em vários itens
 // o nome da abadia vem do <title>, no topo do arquivo ("Organograma da ...")
 const ABADIA=document.title.replace("Organograma da ","");
+const OBRA="Obra apostólica e educacional da "+ABADIA;
 const PAROQUIA="Paróquia São Bento do Morumbi";
 const LOGO_PAROQUIA="thumbs/paroquia.jpg"; // aparece junto ao título da área da paróquia
 const PARAISOPOLIS="Paraisópolis";
@@ -97,8 +98,8 @@ const abade=item(0), monge=item(1), unidade=item(2), pessoa=item(3);
 
 const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",kids:[
 
-  monge("Dom Prior Elias Bastida Murillo",ABADIA,{foto:"domElias",kids:[
-    unidade("Cela São José","Mosteiro de Itapecerica da Serra",{foto:"cela",kids:[
+  monge("Dom Prior Elias Bastida Murillo","",{foto:"domElias",cargos:[[ABADIA],["Prior conventual da","cela"]],kids:[
+    unidade("Cela São José","Mosteiro de Itapecerica da Serra",{foto:"cela",id:"cela",kids:[
       monge("Dom Basílio Magno Cabañas","Mestre dos noviços\nIrmão hospedeiro",{foto:"domBasilio"})
     ]})
   ]}),
@@ -112,10 +113,10 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",
   ]}),
 
   monge("Dom Subprior João Evangelista Borges da Silva","",{foto:"domJoaoEvangelista",id:"subprior",cargos:[["Reitor do","colegio"],["Capelão do","pax"]],kids:[
-    unidade("Colégio Santo Américo",ABADIA,{foto:"csa",id:"colegio",kids:[
+    unidade("Colégio Santo Américo",OBRA,{foto:"csa",id:"colegio",kids:[
       pessoa("Cláudia Sartori Zaclis","Diretora pedagógica",{foto:"zaclis"})
     ]}),
-    unidade("Movimento Pax",ABADIA,{foto:"pax",id:"pax",kids:[
+    unidade("Movimento Pax","Capelania da "+ABADIA,{foto:"pax",id:"pax",kids:[
       pessoa("Pedro André Pivato Chade",SECRETARIO_GERAL,{foto:"chade"}),
       pessoa("Livia Guimarães Dequech",SECRETARIO_GERAL,{foto:"dequech"})
     ]})
@@ -124,7 +125,7 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",
   monge("Dom Marcelo A. Molinero","",{foto:"domMarcelo",id:"marcelo",cargos:[["Codiretor das","obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
 
   monge("Dom Plácido F. Guarnieri","",{foto:"domPlacido",id:"placido",cargos:[["Codiretor das","obras"],["Vigário da",PAROQUIA]],kids:[
-    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{foto:"obras",grande:true,id:"obras",kids:[
+    unidade("Obras Sociais Mosteiro São Geraldo",OBRA,{foto:"obras",grande:true,id:"obras",kids:[
       unidade("CEI Dom José Gaspar","Vila Morse",{foto:"ceiGaspar",grande:true}),
       unidade("CEI Santa Escolástica",PARAISOPOLIS,{foto:"ceiEscolastica",grande:true}),
       unidade("CEI Santo Estêvão Rei",PARAISOPOLIS,{foto:"ceiEstevao",grande:true})
