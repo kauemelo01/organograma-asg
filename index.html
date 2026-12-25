@@ -24,7 +24,9 @@ svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 path{fill:none;stroke:var(--line);stroke-width:1.5}
 path.dot{stroke:var(--c0);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round}
 .node{position:absolute;width:var(--w);height:var(--h);display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:8px;font-size:17px;line-height:1.2}
-.node span:first-child{flex:1}
+.node .txt{flex:1}
+.foto{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover}
+.foto.logo{border-radius:10px;background:#fff}
 .node small{display:block;white-space:pre-line;line-height:1.15;color:var(--mute);font-size:13px}
 .t0{--k:var(--c4)}.t1{--k:var(--c1)}.t2{--k:var(--c2)}.t3{--k:var(--c3)}
 .ext{border:2px dashed var(--c0)}
@@ -73,6 +75,8 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 //   kids:[...]       itens abaixo deste
 //   id:"apelido"     necessário só quando o código ou outro item se refere a este
 //   curto:"Nome"     nome abreviado, usado só nos cargos dos subtítulos
+//   foto:"arquivo"   imagem thumbs/arquivo.jpg (quadrada, com o rosto no centro);
+//                    com "/" é o caminho completo. Se o arquivo não existir, o card fica sem foto
 //   link / join / join2:"apelido"   ligações extras com outro item
 //   cargos:[["Reitor do","apelido"]]   um colchete por linha, alternando texto e apelido; o nome é preenchido sozinho
 // ============================================================================
@@ -89,62 +93,62 @@ const SECRETARIO_GERAL="Secretário-geral";
 const item=type=>(name,sub="",extra={})=>({name,sub,type,kids:[],...extra});
 const abade=item(0), monge=item(1), unidade=item(2), pessoa=item(3);
 
-const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{kids:[
+const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",kids:[
 
-  monge("Dom Prior Elias Bastida Murillo",ABADIA,{kids:[
-    unidade("Cela São José","Mosteiro de Itapecerica da Serra",{kids:[
-      monge("Dom Basílio Magno Cabañas","Mestre dos noviços\nIrmão hospedeiro")
+  monge("Dom Prior Elias Bastida Murillo",ABADIA,{foto:"domElias",kids:[
+    unidade("Cela São José","Mosteiro de Itapecerica da Serra",{foto:"cela",kids:[
+      monge("Dom Basílio Magno Cabañas","Mestre dos noviços\nIrmão hospedeiro",{foto:"domBasilio"})
     ]})
   ]}),
 
-  monge("Dom Lucas Reinaldo Coelho","",{cargos:[["Diretor do","musical","e da","fraternidade"]],kids:[
-    unidade("Fraternidade dos Oblatos Seculares Beneditinos",ABADIA,{id:"fraternidade",kids:[
-      pessoa("Ir. André D. Fernandes de Brito",COORDENADOR)
+  monge("Dom Lucas Reinaldo Coelho","",{foto:"domLucas",cargos:[["Diretor do","musical","e da","fraternidade"]],kids:[
+    unidade("Fraternidade dos Oblatos Seculares Beneditinos",ABADIA,{foto:"oblatos",id:"fraternidade",kids:[
+      pessoa("Ir. André D. Fernandes de Brito",COORDENADOR,{foto:"brito"})
     ]}),
     // sem subtítulo próprio: mostra o nome do item indicado em "link"
-    unidade("Espaço Musical Eszterháza","",{id:"musical",link:"colegio"})
+    unidade("Espaço Musical Eszterháza","",{foto:"eszterhaza",id:"musical",link:"colegio"})
   ]}),
 
-  monge("Dom Subprior João Evangelista Borges da Silva","",{id:"subprior",cargos:[["Reitor do","colegio"],["Capelão do","pax"]],kids:[
-    unidade("Colégio Santo Américo",ABADIA,{id:"colegio",kids:[
-      pessoa("Cláudia Sartori Zaclis","Diretora pedagógica")
+  monge("Dom Subprior João Evangelista Borges da Silva","",{foto:"domJoaoEvangelista",id:"subprior",cargos:[["Reitor do","colegio"],["Capelão do","pax"]],kids:[
+    unidade("Colégio Santo Américo",ABADIA,{foto:"csa",id:"colegio",kids:[
+      pessoa("Cláudia Sartori Zaclis","Diretora pedagógica",{foto:"zaclis"})
     ]}),
-    unidade("Movimento Pax",ABADIA,{id:"pax",kids:[
-      pessoa("Pedro André Pivato Chade",SECRETARIO_GERAL),
-      pessoa("Livia Guimarães Dequech",SECRETARIO_GERAL)
+    unidade("Movimento Pax",ABADIA,{foto:"pax",id:"pax",kids:[
+      pessoa("Pedro André Pivato Chade",SECRETARIO_GERAL,{foto:"chade"}),
+      pessoa("Livia Guimarães Dequech",SECRETARIO_GERAL,{foto:"dequech"})
     ]})
   ]}),
 
-  monge("Dom Marcelo A. Molinero","",{id:"marcelo",cargos:[["Codiretor das","obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
+  monge("Dom Marcelo A. Molinero","",{foto:"domMarcelo",id:"marcelo",cargos:[["Codiretor das","obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
 
-  monge("Dom Plácido F. Guarnieri","",{id:"placido",cargos:[["Codiretor das","obras"],["Vigário da",PAROQUIA]],kids:[
-    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{id:"obras",curto:"Obras Sociais MSG",kids:[
-      unidade("CEI Dom José Gaspar","Vila Morse"),
-      unidade("CEI Santa Escolástica",PARAISOPOLIS),
-      unidade("CEI Santo Estêvão Rei",PARAISOPOLIS)
+  monge("Dom Plácido F. Guarnieri","",{foto:"domPlacido",id:"placido",cargos:[["Codiretor das","obras"],["Vigário da",PAROQUIA]],kids:[
+    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{foto:"obras",id:"obras",curto:"Obras Sociais MSG",kids:[
+      unidade("CEI Dom José Gaspar","Vila Morse",{foto:"ceiGaspar"}),
+      unidade("CEI Santa Escolástica",PARAISOPOLIS,{foto:"ceiEscolastica"}),
+      unidade("CEI Santo Estêvão Rei",PARAISOPOLIS,{foto:"ceiEstevao"})
     ]})
   ]}),
 
-  monge("Dom Francisco F. Ganhor","",{
+  monge("Dom Francisco F. Ganhor","",{foto:"domFrancisco",
     cargos:[["Pároco da",PAROQUIA]],
     // autoridade ligada pela linha pontilhada de isenção
-    dotted:{name:"Bispo Dom Valdir José de Castro",sub:"Diocese do Campo Limpo"},
+    dotted:{name:"Bispo Dom Valdir José de Castro",foto:"bispo",sub:"Diocese do Campo Limpo"},
     kids:[
-      unidade("Pastoral Social",PAROQUIA,{id:"pastoral",kids:[
-        pessoa("Maílson Valnês Hykavei",COORDENADOR),
-        pessoa("Marina Bernardes",SECRETARIO),
-        pessoa("Kauê Cerqueira A. de Melo",SECRETARIO)
+      unidade("Pastoral Social",PAROQUIA,{foto:"pastoralSocial",id:"pastoral",kids:[
+        pessoa("Maílson Valnês Hykavei",COORDENADOR,{foto:"hykavei"}),
+        pessoa("Marina Bernardes",SECRETARIO,{foto:"bernardes"}),
+        pessoa("Kauê Cerqueira A. de Melo",SECRETARIO,{foto:"melo"})
       ]}),
-      unidade("Pastoral da Saúde",PAROQUIA,{kids:[
-        pessoa("Graça Alves P. Santos",COORDENADOR)
+      unidade("Pastoral da Saúde",PAROQUIA,{foto:"pastoralSaude",kids:[
+        pessoa("Graça Alves P. Santos",COORDENADOR,{foto:"graca"})
       ]}),
-      unidade("Juventude de São Bento",PAROQUIA,{kids:[
-        pessoa("Andreia Colares",COORDENADOR)
+      unidade("Juventude de São Bento",PAROQUIA,{foto:"juventude",kids:[
+        pessoa("Andreia Colares",COORDENADOR,{foto:"andreia"})
       ]}),
-      unidade("Escola da Fé",PAROQUIA,{kids:[
-        pessoa("Alexandre Rocha","Professor titular")
+      unidade("Escola da Fé",PAROQUIA,{foto:"escolaFe",kids:[
+        pessoa("Alexandre Rocha","Professor titular",{foto:"rocha"})
       ]}),
-      unidade("Comunidade N. S. Imaculada Conceição","Jardim Colombo"),
+      unidade("Comunidade N. S. Imaculada Conceição","Jardim Colombo",{foto:"comunidade"}),
       unidade("Outras pastorais",PAROQUIA,{generic:true})
     ]
   })
@@ -152,9 +156,9 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{kids:[
 
 // prelados acima do Abade (botão "Expandir prelados")
 const SUP={
-  papa:{name:"Papa Leão XIV",sub:"Santa Sé, Vaticano",white:true},
-  cirill:{name:"Dom Arquiabade Cirill Tamás Hortobágyi",sub:"Arquiabadia de Pannonhalma, Hungria"},
-  odilo:{name:"Cardeal Dom Sérgio da Rocha",sub:"Arquidiocese de São Paulo, Brasil",nota:"Posse em 13/02/2027",ate:new Date(2027,1,13),dash:true}
+  papa:{name:"Papa Leão XIV",foto:"papa",sub:"Santa Sé, Vaticano",white:true},
+  cirill:{name:"Dom Arquiabade Cirill Tamás Hortobágyi",foto:"arquiabade",sub:"Arquiabadia de Pannonhalma, Hungria"},
+  odilo:{name:"Cardeal Dom Sérgio da Rocha",foto:"cardeal",sub:"Arquidiocese de São Paulo, Brasil",nota:"Posse em 13/02/2027",ate:new Date(2027,1,13),dash:true}
 };
 
 // rótulos das linhas
@@ -184,10 +188,19 @@ const joined=k=>!!k.id&&all.some(d=>d.join===k.id);
 const joined2=k=>!!k.id&&all.some(d=>d.join2===k.id);
 const count=d=>d.kids.reduce((a,k)=>a+1+count(k),0);
 
+// foto à esquerda do card; pessoas em círculo, instituições em quadrado
+function foto(card,d){
+  if(!d.foto)return;
+  const i=document.createElement("img");
+  i.className="foto"+(d.type===2?" logo":"");i.alt="";i.draggable=false;
+  i.onerror=()=>i.remove();
+  i.src=d.foto.includes("/")?d.foto:`thumbs/${d.foto}.jpg`;
+  card.prepend(i);
+}
 function card(d){
   const b=document.createElement("button");
   b.className=`node t${d.type}`+(sel===d?" sel":"")+(d.generic?" gen":"")+(d.cargos?" cargos":"");
-  const t=document.createElement("span");t.textContent=d.name;b.append(t);
+  const t=document.createElement("span");t.className="txt";t.textContent=d.name;b.append(t);foto(b,d);
   if(d.sub){const s=document.createElement("small");s.textContent=d.sub;t.append(s)}
   const tg=d.join2?byId(d.join2).parent:d;
   if(tg.kids.length){const c=document.createElement("span");c.className="tog";c.textContent=tg.open?"−":"+"+count(tg);b.append(c);b.setAttribute("aria-expanded",tg.open)}
@@ -197,8 +210,8 @@ function card(d){
 function ext(d){
   const e=document.createElement("div");
   e.className="node t0 ext";
-  const t=document.createElement("span");t.textContent=d.dotted.name;
-  const s=document.createElement("small");s.textContent=d.dotted.sub;t.append(s);e.append(t);return e;
+  const t=document.createElement("span");t.className="txt";t.textContent=d.dotted.name;
+  const s=document.createElement("small");s.textContent=d.dotted.sub;t.append(s);e.append(t);foto(e,d.dotted);return e;
 }
 function showPath(d){
   const chain=[];for(let x=d;x;x=x.parent)chain.unshift(x);
@@ -442,16 +455,16 @@ function sup(d,x,y){
   const e=document.createElement("div");
   e.className="node sup"+(d.dash?" dash":"")+(d.white?" papa":"");
   e.style.left=x+"px";e.style.top=y+"px";
-  const t=document.createElement("span");t.textContent=d.name;
+  const t=document.createElement("span");t.className="txt";t.textContent=d.name;
   if(d.sub){const m=document.createElement("small");
     // a nota some automaticamente a partir da data "ate" (vale o relógio de quem abre a página)
     m.textContent=d.sub+(d.nota&&new Date()<d.ate?"\n"+d.nota:"");t.append(m)}
-  e.append(t);stage.append(e);
+  e.append(t);foto(e,d);stage.append(e);
 }
 // horizontal é o padrão; o botão alterna para vertical
 let vertical=false;
 function drawChart(){
-  [W,H,GX]=vertical?[230,136,24]:[330,96,56]; // largura, altura e espaço entre cards
+  [W,H,GX]=vertical?[290,140,24]:[400,96,56]; // largura, altura e espaço entre cards
   stage.style.setProperty("--w",W+"px");stage.style.setProperty("--h",H+"px");
   stage.classList.toggle("v",vertical);
   $("#dir").textContent=vertical?"→ Modo horizontal":"↓ Modo vertical";
