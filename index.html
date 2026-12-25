@@ -108,8 +108,7 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",
     unidade("Fraternidade dos Oblatos Seculares Beneditinos",ABADIA,{foto:"oblatos",id:"fraternidade",kids:[
       pessoa("Ir. André D. Fernandes de Brito",COORDENADOR,{foto:"brito"})
     ]}),
-    // sem subtítulo próprio: mostra o nome do item indicado em "link"
-    unidade("Espaço Musical Eszterháza","",{foto:"eszterhaza",id:"musical",link:"colegio"})
+    unidade("Espaço Musical Eszterháza","",{foto:"eszterhaza",id:"musical",link:"colegio",cargos:[["Escola de música do","colegio"]]})
   ]}),
 
   monge("Dom Subprior João Evangelista Borges da Silva","",{foto:"domJoaoEvangelista",id:"subprior",cargos:[["Reitor do","colegio"],["Capelão do","pax"]],kids:[
@@ -175,8 +174,7 @@ const CESTAS=["pax","pastoral","obras"];
 const all=[];
 (function walk(d,parent){d.parent=parent;d.open=true;all.push(d);d.kids.forEach(k=>walk(k,d))})(root,null);
 const byId=id=>all.find(d=>d.id===id);
-all.filter(d=>d.link).forEach(d=>d.sub=byId(d.link).name);
-// subtítulo dos cargos: cargo + nome da instituição (ou o próprio texto, se não for um apelido)
+// subtítulo montado a partir de "cargos": texto + nome da instituição (ou o próprio texto, se não for um apelido)
 all.filter(d=>d.cargos).forEach(d=>d.sub=d.cargos.map(linha=>linha.map((t,i)=>i%2?byId(t)?.name??t:t).join(" ")).join("\n"));
 
 const $=s=>document.querySelector(s); let W,H,GX; const GY=12,RG=80,IND=18;
