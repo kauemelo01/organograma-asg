@@ -297,7 +297,7 @@ function areaParoquia(svg){
   const t=document.createElement("div");t.className="area";t.style.setProperty("--logo",L+"px");
   const logo=document.createElement("img");logo.src=LOGO_PAROQUIA;logo.alt="";logo.draggable=false;logo.onerror=()=>logo.remove();
   const nome=document.createElement("div");nome.textContent=PAROQUIA;
-  const s=document.createElement("small");s.textContent="confiada aos monges";nome.append(s);t.append(logo,nome);
+  const s=document.createElement("small");s.textContent="confiada aos monges da "+ABADIA;nome.append(s);t.append(logo,nome);
   t.style.left=tx+"px";t.style.top=ty+"px";stage.append(t);
   return {right:direita,bottom:y2};
 }
