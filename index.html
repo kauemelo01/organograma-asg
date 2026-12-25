@@ -68,7 +68,7 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 <main id="chart"><div id="stage"></div></main>
 <script>
 // ============================================================================
-// DADOS — edite aqui. Cada nome e cada subtítulo é escrito uma única vez.
+// DADOS — edite aqui. Cada nome, título e subtítulo é escrito uma única vez.
 //
 //   monge("Nome","Subtítulo")      unidade("Nome","Subtítulo")      pessoa("Nome","Função")
 //
@@ -76,18 +76,23 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 //   kids:[...]       itens abaixo deste
 //   id:"apelido"     necessário só quando o código ou outro item se refere a este
 //   foto:"arquivo"   imagem thumbs/arquivo.jpg (quadrada, com o rosto no centro);
-//                    com "/" é o caminho completo. Se o arquivo não existir, o card fica sem foto
+//                    se o arquivo não existir, o card fica sem foto
 //   grande:true      foto maior, para logotipos com texto
-//   link / join / join2:"apelido"   ligações extras com outro item
-//   cargos:[["Reitor do","apelido"]]   um colchete por linha, alternando texto e apelido; o nome é preenchido sozinho
+//   cargos:[["Reitor do","apelido"]]   subtítulo com um colchete por linha, alternando texto e apelido
+//                    (o nome do apelido é preenchido sozinho)
+//   link / join / join2:"apelido"      ligações extras com outro item
+//   dotted:{name,sub,foto}             autoridade externa, ligada por linha pontilhada
+//   generic:true     card de estilo genérico
 // ============================================================================
 
-// subtítulos usados em vários itens
+// textos usados em vários itens
 // o nome da abadia vem do <title>, no topo do arquivo ("Organograma da ...")
 const ABADIA=document.title.replace("Organograma da ","");
 const OBRA="Obra apostólica e educacional da "+ABADIA;
 const PAROQUIA="Paróquia São Bento do Morumbi";
-const LOGO_PAROQUIA="thumbs/paroquia.jpg"; // aparece junto ao título da área da paróquia
+const PAROQUIA_NOTA="confiada aos monges da "+ABADIA; // subtítulo da área sombreada
+const LOGO_PAROQUIA="thumbs/paroquia.jpg"; // logotipo ao lado do título da área
+const CODIRETOR="Codiretor das";
 const PARAISOPOLIS="Paraisópolis";
 const COORDENADOR="Coordenador";
 const SECRETARIO="Secretário";
@@ -98,9 +103,9 @@ const abade=item(0), monge=item(1), unidade=item(2), pessoa=item(3);
 
 const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",kids:[
 
-  monge("Dom Prior Elias Bastida Murillo","",{foto:"domElias",cargos:[[ABADIA],["Superior Local da Cela São José"]],kids:[
-    unidade("Cela São José","Casa monástica em Itapecerica da Serra",{foto:"cela",kids:[
-      monge("Dom Basílio Magno Cabañas","Mestre dos noviços da Abadia São Geraldo\nIrmão hospedeiro da Cela São José",{foto:"domBasilio"})
+  monge("Dom Prior Elias Bastida Murillo","",{foto:"domElias",cargos:[[ABADIA],["Superior Local da","cela"]],kids:[
+    unidade("Cela São José","Casa monástica em Itapecerica da Serra",{foto:"cela",id:"cela",kids:[
+      monge("Dom Basílio Magno Cabañas","",{foto:"domBasilio",cargos:[["Mestre dos noviços da",ABADIA],["Irmão hospedeiro da","cela"]]})
     ]})
   ]}),
 
@@ -121,9 +126,9 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",
     ]})
   ]}),
 
-  monge("Dom Marcelo A. Molinero","",{foto:"domMarcelo",id:"marcelo",cargos:[["Codiretor das","obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
+  monge("Dom Marcelo A. Molinero","",{foto:"domMarcelo",id:"marcelo",cargos:[[CODIRETOR,"obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
 
-  monge("Dom Plácido F. Guarnieri","",{foto:"domPlacido",id:"placido",cargos:[["Codiretor das","obras"],["Vigário da",PAROQUIA]],kids:[
+  monge("Dom Plácido F. Guarnieri","",{foto:"domPlacido",id:"placido",cargos:[[CODIRETOR,"obras"],["Vigário da",PAROQUIA]],kids:[
     unidade("Obras Sociais Mosteiro São Geraldo",OBRA,{foto:"obras",id:"obras",kids:[
       unidade("CEI Dom José Gaspar","Vila Morse",{foto:"ceiGaspar",grande:true}),
       unidade("CEI Santa Escolástica",PARAISOPOLIS,{foto:"ceiEscolastica",grande:true}),
@@ -158,7 +163,7 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",
 
 // prelados acima do Abade (botão "Expandir prelados")
 const SUP={
-  papa:{name:"Papa Leão XIV",foto:"papa",sub:"Santa Sé, Vaticano",white:true},
+  papa:{name:"Papa Leão XIV",foto:"papa",sub:"Santa Sé, Vaticano",papa:true},
   cirill:{name:"Dom Arquiabade Cirill Tamás Hortobágyi",foto:"arquiabade",sub:"Arquiabadia de Pannonhalma, Hungria"},
   odilo:{name:"Cardeal Dom Sérgio da Rocha",foto:"cardeal",sub:"Arquidiocese de São Paulo, Brasil",nota:"Posse em 13/02/2027",ate:new Date(2027,1,13),dash:true}
 };
@@ -195,7 +200,7 @@ function foto(card,d){
   const i=document.createElement("img");
   i.className="foto"+(d.type===2?" logo":"")+(d.grande?" grande":"");i.alt="";i.draggable=false;
   i.onerror=()=>i.remove();
-  i.src=d.foto.includes("/")?d.foto:`thumbs/${d.foto}.jpg`;
+  i.src=`thumbs/${d.foto}.jpg`;
   card.prepend(i);
 }
 function card(d){
@@ -227,7 +232,7 @@ function showPath(d){
   if(cestas(d))el.append(` · ${cestas(d)}`);
 }
 
-// unidades lado a lado; pessoas empilhadas sob a própria área
+// do 3º nível em diante, itens sem filhos ficam empilhados sob a unidade
 const stacked=d=>depthOf(d)>=2&&d.kids.every(k=>!k.kids.length);
 function layoutV(d,depth,left){
   d.y=20+(depth+up)*(H+RG);
@@ -252,8 +257,7 @@ function compact(){
   const after=root.kids.slice(root.kids.indexOf(placido)), first=root.kids[0], last=root.kids[root.kids.length-1];
   if(vertical){
     const g=GX+IND, D=W+(pax.open?IND:0)+GX;
-    const px=sb.open?pax.x+D+W/6:sb.x+2*(W+g);
-    const dx=px-W/6-ob.x; after.forEach(d=>shift(d,dx,0));
+    const dx=(sb.open?pax.x+D:sb.x+2*(W+g)-W/6)-ob.x; after.forEach(d=>shift(d,dx,0));
     // subprior, marcelo e placido equidistantes, cada um sobre o ponto em que as suas linhas se separam;
     // a posição parte de "obras", para não mudar quando outros ramos são recolhidos
     const passo=W+IND+GX, meio=ob.x-passo/2, dist=passo+W/12;
@@ -296,7 +300,7 @@ function areaParoquia(svg){
   const t=document.createElement("div");t.className="area";t.style.setProperty("--logo",L+"px");
   const logo=document.createElement("img");logo.src=LOGO_PAROQUIA;logo.alt="";logo.draggable=false;logo.onerror=()=>logo.remove();
   const nome=document.createElement("div");nome.textContent=PAROQUIA;
-  const s=document.createElement("small");s.textContent="confiada aos monges da "+ABADIA;nome.append(s);t.append(logo,nome);
+  const s=document.createElement("small");s.textContent=PAROQUIA_NOTA;nome.append(s);t.append(logo,nome);
   t.style.left=tx+"px";t.style.top=ty+"px";stage.append(t);
   return {right:direita,bottom:y2};
 }
@@ -456,7 +460,7 @@ function drawH(){
 let up=0;
 function sup(d,x,y){
   const e=document.createElement("div");
-  e.className="node sup"+(d.dash?" dash":"")+(d.white?" papa":"");
+  e.className="node sup"+(d.dash?" dash":"")+(d.papa?" papa":"");
   e.style.left=x+"px";e.style.top=y+"px";
   const t=document.createElement("span");t.className="txt";t.textContent=d.name;
   if(d.sub){const m=document.createElement("small");
