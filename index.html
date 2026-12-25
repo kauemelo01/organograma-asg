@@ -42,8 +42,7 @@ path.cesta{stroke:var(--cg);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:r
 .lbl.verde.pe{padding:3px 0}
 .lbl.pe{writing-mode:vertical-rl;transform:rotate(180deg)}
 .node.gen,.v .node.gen{border:1.5px dashed var(--mute);color:var(--mute);font-style:italic;background:transparent}
-.node.sup{--k:var(--c4);font-size:15px}
-.node.sup small{font-size:12px}
+.node.sup{--k:var(--c4)}
 .node.sup.dash{--k:var(--c0);border:2px dashed var(--k)}
 .node.sup.papa{--k:var(--cp);box-shadow:0 1px 7px rgba(0,0,0,.2)}
 .v .node.cargos{padding-bottom:18px}
@@ -76,7 +75,6 @@ path.paroquia{fill:color-mix(in srgb,var(--c0) 7%,transparent);stroke:color-mix(
 // Opções (terceiro item, entre chaves):
 //   kids:[...]       itens abaixo deste
 //   id:"apelido"     necessário só quando o código ou outro item se refere a este
-//   curto:"Nome"     nome abreviado, usado só nos cargos dos subtítulos
 //   foto:"arquivo"   imagem thumbs/arquivo.jpg (quadrada, com o rosto no centro);
 //                    com "/" é o caminho completo. Se o arquivo não existir, o card fica sem foto
 //   grande:true      foto maior, para logotipos com texto
@@ -126,7 +124,7 @@ const root=abade("Dom Abade Geraldo González y Lima",ABADIA,{foto:"domGeraldo",
   monge("Dom Marcelo A. Molinero","",{foto:"domMarcelo",id:"marcelo",cargos:[["Codiretor das","obras"],["Dirigente espiritual do","pax"]],join:"pax",join2:"obras"}),
 
   monge("Dom Plácido F. Guarnieri","",{foto:"domPlacido",id:"placido",cargos:[["Codiretor das","obras"],["Vigário da",PAROQUIA]],kids:[
-    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{foto:"obras",grande:true,id:"obras",curto:"Obras Sociais MSG",kids:[
+    unidade("Obras Sociais Mosteiro São Geraldo",ABADIA,{foto:"obras",grande:true,id:"obras",kids:[
       unidade("CEI Dom José Gaspar","Vila Morse",{foto:"ceiGaspar",grande:true}),
       unidade("CEI Santa Escolástica",PARAISOPOLIS,{foto:"ceiEscolastica",grande:true}),
       unidade("CEI Santo Estêvão Rei",PARAISOPOLIS,{foto:"ceiEstevao",grande:true})
@@ -178,7 +176,7 @@ const all=[];
 const byId=id=>all.find(d=>d.id===id);
 all.filter(d=>d.link).forEach(d=>d.sub=byId(d.link).name);
 // subtítulo dos cargos: cargo + nome da instituição (ou o próprio texto, se não for um apelido)
-all.filter(d=>d.cargos).forEach(d=>d.sub=d.cargos.map(linha=>linha.map((t,i)=>i%2?byId(t)?.curto??byId(t)?.name??t:t).join(" ")).join("\n"));
+all.filter(d=>d.cargos).forEach(d=>d.sub=d.cargos.map(linha=>linha.map((t,i)=>i%2?byId(t)?.name??t:t).join(" ")).join("\n"));
 
 const $=s=>document.querySelector(s); let W,H,GX; const GY=12,RG=80,IND=18;
 const stage=$("#stage"),chart=$("#chart");

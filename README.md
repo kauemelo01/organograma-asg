@@ -52,7 +52,6 @@ Each item takes a name, a subtitle and optional settings:
 - `id`: short alias, needed when the code or another item refers to this one
 - `link`, `join`, `join2`: connections to another item, given by its `id`
 - `cargos`: roles shown as the subtitle, alternating text and `id`
-- `curto`: shorter name used inside roles
 - `dotted`: an external authority, as `{name, sub}`
 - `generic`: placeholder styling
 - `foto`: picture on the card, `thumbs/<foto>.jpg` (square, face centered), or a full path if it contains `/`. A missing file leaves the card without a picture
