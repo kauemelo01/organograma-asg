@@ -1,6 +1,6 @@
 # Organograma da Abadia São Geraldo
 
-An interactive organization chart of Abadia São Geraldo, built as a single HTML file with its pictures in `thumbs/`. The interface and chart content are in Brazilian Portuguese.
+An interactive organization chart of Abadia São Geraldo, built as a single HTML file with its pictures in `thumbs/` and its page icon in `icons/`. The interface and chart content are in Brazilian Portuguese.
 
 ## Features
 
@@ -15,7 +15,7 @@ An interactive organization chart of Abadia São Geraldo, built as a single HTML
 
 ## Usage
 
-Download the repository (including `thumbs/`) and open `index.html` in a modern browser. There is nothing to install or build, and the page loads no external libraries.
+Download the repository (including `thumbs/` and `icons/`) and open `index.html` in a modern browser. There is nothing to install or build, and the page loads no external libraries.
 
 To publish it with GitHub Pages, enable Pages in the repository settings. The chart will be served at `/index.html` at the root.
 
